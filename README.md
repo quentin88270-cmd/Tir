@@ -20,6 +20,8 @@ Réglages à faire une fois dans la console Firebase (projet `tirs-d7854`) :
 2. **Authentication → Paramètres → Domaines autorisés** : ajouter `<compte>.github.io`.
 3. **Firestore Database → Créer une base** (mode production, région Europe), puis onglet **Règles** : coller le contenu de `firestore.rules` et **Publier**.
 
+Le PDF d'un document s'affiche dans l'appli grâce à pdf.js (fichiers `pdf.min.js` et `pdf.worker.min.js`, licence Apache 2.0, Mozilla).
+
 Les clés Firebase dans `index.html` sont publiques par conception ; seules les règles protègent les données. Le profil, le carnet et les documents (photos réduites ou PDF de 650 Ko maximum) sont envoyés dans le compte de l'utilisateur, lisibles par lui seul.
 
 ## Écrans
