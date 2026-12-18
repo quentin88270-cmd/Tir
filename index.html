@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Clics Tir</title>
+<meta name="description" content="Une distance = un nombre de clics. Calculateur de clics MIL / MOA pour le tir sportif longue distance.">
+<meta name="theme-color" content="#1B242D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Clics Tir">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#E4E9ED; --surface:#FFFFFF; --ink:#17212B; --mute:#52606D; --line:#C3CCD4;
+  --drum:#1B242D; --drum2:#0E141A; --drumink:#F3F6F8; --flag:#F5B800; --flagink:#1B1600;
+  --field:#F2F5F7; --warn:#8A3B00; --warnbg:#FFE9D2; --ok:#17663A;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#10161C; --surface:#1A232C; --ink:#EEF2F5; --mute:#A3B0BC; --line:#344250;
+  --drum:#26323E; --drum2:#141B22; --field:#111920; --warn:#FFC38A; --warnbg:#3C2611; --ok:#7FD6A2;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--flag);outline-offset:2px}
+header{background:#1B242D;color:#F3F6F8;padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
+.wrap{max-width:560px;margin:0 auto}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick label{font-size:13px;color:#B5C1CC;min-width:0}
+.pick select{display:block;width:100%;margin-top:3px;height:44px;border-radius:8px;border:1px solid #465563;background:#26323E;color:#F3F6F8;padding:0 8px;font-size:16px;font-weight:600;text-overflow:ellipsis}
+main{padding:14px 16px}
+section[hidden]{display:none}
+h2{font-size:20px;margin:22px 0 10px;letter-spacing:-.01em}
+h2:first-child{margin-top:4px}
+p{margin:6px 0}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--surface);border-radius:12px;padding:14px;margin-bottom:12px}
+.dist{display:grid;grid-template-columns:56px 1fr 56px;gap:10px;align-items:center}
+.step{height:56px;border-radius:10px;border:1px solid var(--line);background:var(--field);font-size:26px;font-weight:600;padding:0}
+.big{display:flex;align-items:baseline;justify-content:center;gap:6px}
+.big input{width:4.2ch;border:0;border-bottom:2px solid var(--line);background:transparent;text-align:right;font-size:50px;line-height:1;font-weight:750;letter-spacing:-.03em;padding:0;border-radius:0}
+.big span{font-size:22px;color:var(--mute)}
+input[type=range]{width:100%;height:36px;margin:8px 0 2px;accent-color:var(--flag)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px}
+.chips button{flex:none;min-width:54px;height:44px;border-radius:8px;border:1px solid var(--line);background:transparent;font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+/* tourelles */
+.turret{background:var(--drum2);color:var(--drumink);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.turret .top{padding:12px 16px 10px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:8px}
+.turret .name{font-size:14px;color:#B5C1CC}
+.turret .dir{font-size:clamp(20px,6vw,25px);white-space:nowrap;font-weight:750;line-height:1.15;display:flex;align-items:center;gap:8px}
+.turret .dir svg{width:26px;height:26px;flex:none}
+.turret .n{font-size:64px;font-weight:780;line-height:.9;letter-spacing:-.04em;text-align:right}
+.turret .n small{font-size:17px;font-weight:600;letter-spacing:0;margin-left:5px;color:#B5C1CC}
+.turret canvas{display:block;width:100%;height:58px}
+.turret .sub{padding:9px 16px 12px;font-size:15px;color:#D5DDE4;display:flex;flex-wrap:wrap;gap:2px 16px}
+.note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+.note:empty{display:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{display:block;font-size:14px;color:var(--mute);margin-bottom:10px;min-width:0}
+.f input,.f select{display:block;width:100%;height:46px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);padding:0 10px;font-size:17px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:4px 0 10px}
+.seg button{height:46px;border:0;background:var(--field);font-weight:600}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--flag);color:var(--flagink)}
+.btn{display:block;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:650;padding:8px 14px}
+.btn.main{background:var(--flag);border-color:var(--flag);color:var(--flagink)}
+.btn.del{color:var(--warn);background:transparent}
+.windtop{display:grid;grid-template-columns:1fr 104px;gap:12px;align-items:start}
+#rose{width:104px;height:104px;color:var(--ink)}
+summary{cursor:pointer;font-weight:650;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 6px 4px}
+details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+details.card{padding:6px 14px}details.card[open]{padding-bottom:14px}
+#cible{display:block;width:168px;height:168px;margin:4px auto 12px}
+#cible .pt{transition:transform .25s}
+@media (prefers-reduced-motion:reduce){#cible .pt{transition:none}}
+.phrase{font-size:20px;font-weight:600}
+.ln{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ln:nth-last-child(2){border:0}
+.ln input{width:82px;height:50px;border:0;border-bottom:3px solid var(--flag);border-radius:6px 6px 0 0;background:var(--field);color:var(--ink);text-align:center;font-size:25px;font-weight:750;padding:0}
+.nb{display:flex;align-items:center;gap:8px;width:100%}
+.ln .seg{margin:0;display:inline-grid}.ln .seg button{padding:0 13px;height:48px}
+.calc{font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.calc b{font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{font-size:13px;color:var(--mute);font-weight:600;text-align:right;padding:6px 4px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{text-align:right;padding:10px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td:first-child{font-weight:700}
+td.c{font-weight:750;font-size:18px}
+td .d{font-size:13px;font-weight:600;color:var(--mute);margin-right:4px}
+.ok{color:var(--ok);font-weight:700}
+.rel{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:4px 0}
+.rel button{min-width:44px;height:44px;border:0;background:none;color:var(--warn);font-weight:600}
+nav{position:fixed;inset:auto 0 0 0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{border:0;background:none;height:62px;font-size:13px;font-weight:600;color:var(--mute);display:grid;place-items:center;align-content:center;gap:3px;border-top:3px solid transparent;padding:0}
+nav button[aria-current=page]{color:var(--ink);border-top-color:var(--flag)}
+nav svg{width:23px;height:23px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.printhead{display:none}
+@media print{
+  :root{--ink:#000;--mute:#333;--line:#999;--surface:#fff;--bg:#fff;--ok:#000}
+  header,nav,.noprint{display:none!important} body{padding:0;background:#fff} main{padding:0}
+  .card{padding:0} .printhead{display:block;margin-bottom:8px} td{padding:5px 4px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap pick">
+  <label>Lunette<select id="selScope"></select></label>
+  <label>Arme et munition<select id="selLoad"></select></label>
+</div></header>
+
+<main class="wrap">
+<!-- DISTANCE -->
+<section id="t-dist">
+  <div class="card">
+    <div class="dist">
+      <button class="step" id="dMinus" aria-label="Moins 5 mètres">−</button>
+      <div class="big"><input id="dist" inputmode="numeric" aria-label="Distance en mètres" maxlength="4"><span>m</span></div>
+      <button class="step" id="dPlus" aria-label="Plus 5 mètres">+</button>
+    </div>
+    <input type="range" id="dRange" step="5" min="25" aria-label="Distance">
+    <div class="chips" id="dChips"></div>
+  </div>
+  <div aria-live="polite">
+  <div class="turret" id="turV"></div>
+  <div class="turret" id="turH"></div>
+  </div>
+  <div class="note" id="dNote"></div>
+  <div class="card">
+    <div class="windtop">
+      <div><strong>Vent</strong><p class="mute" id="wInfo"></p></div>
+      <svg id="rose" viewBox="0 0 100 100" role="img"></svg>
+    </div>
+    <div class="row" style="margin:10px 0 12px">
+      <button class="btn main" id="wGet">Vent météo</button>
+      <button class="btn" id="azGet">Viser la cible</button>
+    </div>
+    <p class="note" id="wMsg" role="status"></p>
+    <details id="wMan"><summary>Régler à la main</summary>
+    <div class="row">
+      <label class="f">Vent au tir (km/h)<input id="wSpeed" inputmode="decimal" enterkeyhint="done"></label>
+      <label class="f">Il vient de<select id="wDir"></select></label>
+    </div>
+    <label class="f" style="margin:0">Direction de tir (degrés, 0 = nord, 90 = est)<input id="az" inputmode="numeric" enterkeyhint="done" placeholder="Utilisez « Viser la cible »"></label>
+    </details>
+  </div>
+  <details class="card" id="relBox">
+    <summary><span>Noter mes clics réels à <span id="rDist"></span> m</span></summary>
+    <p class="mute">Une fois au centre, entrez les clics affichés en hauteur depuis votre zéro. L’appli recale toutes les distances autour.</p>
+    <div class="dist" style="margin-top:10px">
+      <button class="step" id="rMinus" aria-label="Un clic de moins">−</button>
+      <div class="big"><input id="rClicks" inputmode="text" aria-label="Clics réels en hauteur" style="font-size:36px"><span>clics</span></div>
+      <button class="step" id="rPlus" aria-label="Un clic de plus">+</button>
+    </div>
+    <button class="btn main" id="rSave" style="margin-top:12px">Enregistrer ce relevé</button>
+  </details>
+</section>
+
+<!-- CORRIGER -->
+<section id="t-corr" hidden>
+  <h2>Corriger un impact</h2>
+  <div class="card phrase">
+    <div class="ln">Je tire à <input id="cDist" inputmode="decimal" enterkeyhint="done" aria-label="Distance en mètres" maxlength="5"> m.</div>
+    <div class="ln">Je suis trop
+      <span class="seg" id="segV" role="group" aria-label="Trop haut ou trop bas"><button data-v="1">haut</button><button data-v="-1">bas</button></span>
+      <span class="nb">de <input id="cV" inputmode="decimal" enterkeyhint="done" placeholder="0" aria-label="Écart vertical en centimètres" maxlength="5"> cm.</span></div>
+    <div class="ln">Je suis trop à
+      <span class="seg" id="segH" role="group" aria-label="Trop à gauche ou trop à droite"><button data-v="-1">gauche</button><button data-v="1">droite</button></span>
+      <span class="nb">de <input id="cH" inputmode="decimal" enterkeyhint="done" placeholder="0" aria-label="Écart latéral en centimètres" maxlength="5"> cm.</span></div>
+    <button class="btn" id="cReset">Effacer les écarts</button>
+  </div>
+  <div aria-live="polite">
+  <div class="turret" id="corV"></div>
+  <div class="turret" id="corH"></div>
+  </div>
+  <div class="card">
+    <svg id="cible" viewBox="-60 -60 120 120" role="img" aria-label="Position de l’impact sur la cible"><circle r="58" fill="#F2EBD9" stroke="#1B242D"/><circle r="46" fill="none" stroke="#1B242D"/><circle r="34" fill="#1B242D"/><circle r="22" fill="none" stroke="#F2EBD9" stroke-width=".8"/><circle r="10" fill="none" stroke="#F2EBD9" stroke-width=".8"/><circle r="1.8" fill="#F2EBD9"/><g class="pt" id="pt"><circle r="6.5" fill="#F5B800" stroke="#1B242D" stroke-width="2"/></g></svg>
+    <div class="calc" id="cCalc"></div></div>
+</section>
+
+<!-- TABLE -->
+<section id="t-table" hidden>
+  <h2 class="noprint">Table de clics</h2>
+  <div class="card">
+    <div class="row noprint">
+      <label class="f">Jusqu’à (m)<input id="tMax" inputmode="numeric"></label>
+      <label class="f">Tous les<select id="tStep"><option value="10">10 m</option><option value="25">25 m</option><option value="50">50 m</option><option value="100">100 m</option></select></label>
+    </div>
+    <div class="printhead" id="printHead"></div>
+    <table><thead id="tHead"></thead><tbody id="tBody"></tbody></table>
+    <p class="mute" id="tFoot"></p>
+  </div>
+  <button class="btn noprint" id="print">Imprimer la table</button>
+  <div class="noprint"><h2>Relevés au stand</h2><div class="card" id="relList"></div></div>
+</section>
+
+<!-- MATERIEL -->
+<section id="t-mat" hidden>
+  <h2>Lunette</h2>
+  <div class="card">
+    <label class="f">Nom<input id="sName" maxlength="40"></label>
+    <span class="mute">Unité de la tourelle</span>
+    <div class="seg" id="segU" role="group" aria-label="Unité de la tourelle"><button data-v="MIL">MIL (MRAD)</button><button data-v="MOA">MOA</button></div>
+    <div class="row">
+      <label class="f">Valeur d’un clic<select id="sClick"></select></label>
+      <label class="f">Clics par tour<input id="sTurn" inputmode="numeric"></label>
+    </div>
+    <label class="f"><span id="sTravelLab"></span><input id="sTravel" inputmode="decimal" placeholder="facultatif"></label>
+    <p class="mute" id="sInfo"></p>
+    <button class="btn del" id="sDel">Supprimer cette lunette</button>
+  </div>
+  <label class="f">Ajouter une lunette<select id="sAdd"></select></label>
+
+  <h2>Arme et munition</h2>
+  <div class="card">
+    <label class="f">Nom<input id="lName" maxlength="40"></label>
+    <div class="row">
+      <label class="f">Vitesse initiale (m/s)<input id="lV0" inputmode="decimal"></label>
+      <label class="f">Zéro réglé à (m)<input id="lZero" inputmode="decimal"></label>
+      <label class="f">Coefficient (BC)<input id="lBc" inputmode="decimal"></label>
+      <label class="f">Type de BC<select id="lG"><option>G1</option><option>G7</option></select></label>
+      <label class="f">Hauteur lunette (cm)<input id="lH" inputmode="decimal"></label>
+      <label class="f">Distance max (m)<input id="lMax" inputmode="numeric"></label>
+    </div>
+    <p class="mute">Vitesse et BC : sur la boîte ou le site du fabricant. Hauteur : de l’axe du canon à l’axe de la lunette.</p>
+    <button class="btn del" id="lDel">Supprimer cette munition</button>
+  </div>
+  <label class="f">Ajouter une munition<select id="lAdd"></select></label>
+
+  <h2>Conditions du jour</h2>
+  <div class="card"><div class="row">
+    <label class="f" style="margin:0">Température (°C)<input id="eT" inputmode="text"></label>
+    <label class="f" style="margin:0">Altitude (m)<input id="eA" inputmode="numeric"></label>
+  </div></div>
+  <p class="mute">Le calcul est une estimation : confirmez toujours vos clics au stand, en commençant par les courtes distances. Météo : Open-Meteo.com (CC BY 4.0). © BERNARD 2026</p>
+</section>
+</main>
+
+<nav aria-label="Navigation"><div class="wrap">
+  <button data-t="dist"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>Distance</button>
+  <button data-t="corr"><svg class="i" viewBox="0 0 24 24"><path d="M7 3v18M3 7l4-4 4 4M17 21V3M13 17l4 4 4-4"/></svg>Corriger</button>
+  <button data-t="table"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M10 5v14"/></svg>Table</button>
+  <button data-t="mat"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Matériel</button>
+</div></nav>
+
+<script>
+'use strict';
+/* ═══════════ BALISTIQUE ═══════════ */
+const G1=[[0,.2629],[.05,.2558],[.1,.2487],[.15,.2413],[.2,.2344],[.25,.2278],[.3,.2214],[.35,.2155],[.4,.2104],[.45,.2061],[.5,.2032],[.55,.202],[.6,.2034],[.7,.2165],[.725,.223],[.75,.2313],[.775,.2417],[.8,.2546],[.825,.2706],[.85,.2901],[.875,.3136],[.9,.3415],[.925,.3734],[.95,.4084],[.975,.4448],[1,.4805],[1.025,.5136],[1.05,.5427],[1.075,.5677],[1.1,.5883],[1.125,.6053],[1.15,.6191],[1.2,.6393],[1.25,.6518],[1.3,.6589],[1.35,.6621],[1.4,.6625],[1.45,.6607],[1.5,.6573],[1.55,.6528],[1.6,.6474],[1.65,.6413],[1.7,.6347],[1.75,.628],[1.8,.621],[1.85,.6141],[1.9,.6072],[1.95,.6003],[2,.5934],[2.05,.5867],[2.1,.5804],[2.15,.5743],[2.2,.5685],[2.25,.563],[2.3,.5577],[2.35,.5527],[2.4,.5481],[2.45,.5438],[2.5,.5397],[2.6,.5325],[2.7,.5264],[2.8,.5211],[2.9,.5168],[3,.5133],[3.1,.5105],[3.2,.5084],[3.3,.5067],[3.4,.5054],[3.5,.504],[3.6,.503],[3.7,.5022],[3.8,.5016],[3.9,.501],[4,.5006],[4.4,.4995],[5,.4988]];
+const G7=[[0,.1198],[.05,.1197],[.1,.1196],[.15,.1194],[.2,.1193],[.4,.1193],[.6,.1194],[.65,.1197],[.7,.1202],[.725,.1207],[.75,.1215],[.775,.1226],[.8,.1242],[.825,.1266],[.85,.1306],[.875,.1368],[.9,.1464],[.925,.166],[.95,.2054],[.975,.2993],[1,.3803],[1.025,.4015],[1.05,.4043],[1.075,.4034],[1.1,.4014],[1.125,.3987],[1.15,.3955],[1.2,.3884],[1.25,.381],[1.3,.3732],[1.35,.3657],[1.4,.358],[1.5,.344],[1.55,.3376],[1.6,.3315],[1.65,.326],[1.7,.3209],[1.75,.316],[1.8,.3117],[1.85,.3078],[1.9,.3042],[1.95,.301],[2,.298],[2.05,.2951],[2.1,.2922],[2.15,.2892],[2.2,.2864],[2.25,.2835],[2.3,.2807],[2.35,.2779],[2.4,.2752],[2.45,.2725],[2.5,.2697],[2.6,.2643],[2.7,.2588],[2.8,.2533],[2.9,.2479],[3,.2424],[3.1,.2368],[3.2,.2313],[3.3,.2258],[3.4,.2205],[3.5,.2154],[3.6,.2106],[3.7,.206],[3.8,.2017],[3.9,.1975],[4,.1935],[4.2,.1861],[4.4,.1793],[4.6,.173],[4.8,.1672],[5,.1618]];
+function cd(T,m){
+  if(m>=T[T.length-1][0])return T[T.length-1][1];
+  let a=0,b=T.length-1;
+  while(b-a>1){const c=(a+b)>>1;if(T[c][0]<=m)a=c;else b=c}
+  return T[a][1]+(T[b][1]-T[a][1])*(m-T[a][0])/(T[b][0]-T[a][0]);
+}
+/* Trajectoire point-masse, Runge-Kutta 4. x vers la cible, y vers le haut, z vers la droite (m) */
+function fly(p,ang,xmax){
+  const T=p.g==='G7'?G7:G1,K=p.rho*Math.PI/(8*p.bc*703.0696),dt=.002;
+  const acc=(vx,vy,vz)=>{const ux=vx-p.wx,uz=vz-p.wz,u=Math.hypot(ux,vy,uz),k=K*cd(T,u/p.c)*u;return[-k*ux,-k*vy-9.80665,-k*uz]};
+  let s=[0,-p.h,0,p.v0*Math.cos(ang),p.v0*Math.sin(ang),0];const out=[s];
+  const add=(a,k,f)=>a.map((v,i)=>v+k[i]*f),der=s=>[s[3],s[4],s[5],...acc(s[3],s[4],s[5])];
+  for(let i=0;i<6000&&s[0]<xmax&&s[3]>40;i++){
+    const a=der(s),b=der(add(s,a,dt/2)),c=der(add(s,b,dt/2)),d=der(add(s,c,dt));
+    s=s.map((v,j)=>v+dt/6*(a[j]+2*b[j]+2*c[j]+d[j]));out.push(s);
+  }
+  return out;
+}
+function at(tr,x){
+  let a=0,b=tr.length-1;if(tr[b][0]<x)return null;
+  while(b-a>1){const c=(a+b)>>1;if(tr[c][0]<=x)a=c;else b=c}
+  const f=(x-tr[a][0])/(tr[b][0]-tr[a][0]);return tr[a].map((v,i)=>v+(tr[b][i]-v)*f);
+}
+function solve(load,env,wind){
+  const TK=env.t+273.15,P=101325*Math.pow(1-2.25577e-5*env.a,5.25588);
+  const r=wind.dir*Math.PI/6,w=wind.s/3.6;
+  const base={g:load.g,bc:load.bc,v0:load.v0,h:load.h/100,rho:P/(287.05*TK),c:20.0468*Math.sqrt(TK)};
+  let ang=0;const calm={...base,wx:0,wz:0};
+  for(let i=0;i<8;i++){const s=at(fly(calm,ang,load.zero),load.zero);if(!s)return null;ang-=Math.atan(s[1]/load.zero);if(Math.abs(s[1])<1e-5)break}
+  const tr=fly({...base,wx:-w*Math.cos(r),wz:-w*Math.sin(r)},ang,Math.max(load.max,load.zero)+10);
+  return{at:d=>{const s=at(tr,d);return s&&{y:s[1],z:s[2],el:-s[1]/d*1000,wi:-s[2]/d*1000,mach:Math.hypot(s[3],s[4],s[5])/base.c}},mach0:load.v0/base.c};
+}
+/* ═══════════ LUNETTES & MUNITIONS ═══════════ */
+const MOA=Math.PI/10800*1000; // 1 MOA en mrad (0,2909)
+const CLICKS={MIL:[[.1,'0,1 MIL (1 cm à 100 m)'],[.05,'0,05 MIL (0,5 cm à 100 m)'],[.2,'0,2 MIL (2 cm à 100 m)']],
+              MOA:[[.25,'1/4 MOA'],[.125,'1/8 MOA'],[.5,'1/2 MOA'],[1,'1 MOA']]};
+const S=(name,u,click,turn,travel)=>({name,u,click,turn,travel});
+const SCOPES=[
+  S('Vortex Crossfire II 4-12x40 AO','MOA',.25,60,50),
+  S('Vortex Diamondback Tactical 4-16x44 MOA','MOA',.25,60,85),
+  S('Vortex Diamondback Tactical 4-16x44 MRAD','MIL',.1,60,25),
+  S('Vortex Diamondback Tactical 6-24x50 MOA','MOA',.25,60,65),
+  S('Vortex Diamondback Tactical 6-24x50 MRAD','MIL',.1,60,19),
+  S('Athlon Argos BTR Gen2 6-24x50 MOA','MOA',.25,60,60),
+  S('Athlon Argos BTR Gen2 6-24x50 MIL','MIL',.1,60,18),
+  S('Hawke Vantage 30 WA FFP 6-24x50 MRAD','MIL',.1,60,null),
+  S('Hawke Sidewinder 30 FFP 6-24x56 MRAD','MIL',.1,null,20),
+  S('Hawke Sidewinder 30 FFP 6-24x56 MOA','MOA',.25,null,69),
+  S('Autre lunette en MIL','MIL',.1,null,null),
+  S('Autre lunette en MOA','MOA',.25,null,null)];
+const L=(name,v0,bc,g,h,zero,max)=>({name,v0,bc,g,h,zero,max,rel:[]});
+const LOADS=[
+  L('22 LR 40 gr (CCI Standard)',326,.12,'G1',6.5,50,500),
+  L('223 Rem 69 gr (Federal GMM)',899,.301,'G1',6.5,100,500),
+  L('308 Win 168 gr (Federal GMM)',808,.462,'G1',5,100,500),
+  L('308 Win 175 gr (Federal GMM)',792,.505,'G1',5,100,500),
+  L('6.5 Creedmoor 140 gr (Hornady ELD-M)',826,.326,'G7',5,100,500),
+  L('Autre munition',800,.45,'G1',5,100,500)];
+/* ═══════════ ÉTAT ═══════════ */
+const DMIN=25,DMAX=500; // plage de distances (m)
+const KEY='clics_tir_v1',clone=o=>JSON.parse(JSON.stringify(o));
+let st={scopes:[clone(SCOPES[0])],loads:[clone(LOADS[0]),clone(LOADS[2])],si:0,li:0,d:100,w:{s:0,dir:3},env:{t:15,a:300},corr:{d:'100',v:'',h:'',sv:1,sh:1},tStep:50,tMax:500,plage:1,tab:'dist'};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.scopes&&o.scopes.length&&o.loads&&o.loads.length){if(!o.plage){o.loads.forEach(l=>l.max=DMAX);o.tMax=DMAX;o.tStep=50;o.plage=1;o.d=Math.max(DMIN,Math.min(DMAX,o.d||100))}st={...st,...o}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=id=>document.getElementById(id);
+const scope=()=>st.scopes[st.si],load=()=>st.loads[st.li];
+const num=v=>{const s=String(v).trim().replace(',','.').replace('−','-');return s===''?NaN:Number(s)};
+const fmt=(v,n=2)=>(Object.is(v,-0)||Math.abs(v)<.5*10**-n?0:v).toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
+const plain=v=>v==null?'':String(v).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const unitMrad=s=>s.u==='MOA'?MOA:1,clickMrad=s=>s.click*unitMrad(s),turnOf=s=>s.turn||0;
+const pl=(n,w)=>n+' '+w+(Math.abs(n)>1?'s':'');
+let memo={k:'',v:null};
+const noDir=()=>st.w.from!=null&&st.az==null&&st.w.s>0; // vent connu mais côté inconnu
+function sol(){const l=load(),w={s:noDir()?0:st.w.s,dir:st.w.dir},k=JSON.stringify([l.v0,l.bc,l.g,l.h,l.zero,l.max,st.env,w]);if(memo.k!==k)memo={k,v:solve(l,st.env,w)};return memo.v}
+/* Relevés : stockés en mrad, donc valables si on change de lunette sur la même arme */
+const validRel=l=>l.rel.filter(r=>r.z===l.zero&&r.h===l.h).sort((a,b)=>a.d-b.d);
+function offset(d,sv){
+  const l=load(),p=validRel(l).filter(r=>r.d!==l.zero).map(r=>{const s=sv.at(r.d);return s&&[r.d,r.m-s.el]}).filter(Boolean);
+  if(!p.length)return 0;
+  p.push([l.zero,0]);p.sort((a,b)=>a[0]-b[0]);
+  if(d<=p[0][0])return p[0][1];
+  for(let i=1;i<p.length;i++)if(d<=p[i][0])return p[i-1][1]+(p[i][1]-p[i-1][1])*(d-p[i-1][0])/(p[i][0]-p[i-1][0]);
+  const a=p[p.length-1];return a[0]===l.zero?0:a[1]*(d-l.zero)/(a[0]-l.zero);
+}
+function shot(d){
+  const sv=sol();if(!sv)return null;const s=sv.at(d);if(!s)return null;
+  const el=s.el+offset(d,sv),k=clickMrad(scope());
+  return{el,wi:s.wi,nV:Math.round(el/k),nH:Math.round(s.wi/k),mach:s.mach,mach0:sv.mach0};
+}
+/* ═══════════ TOURELLES ═══════════ */
+const ARW={up:'M12 20V4M5 11l7-7 7 7',down:'M12 4v16M5 13l7 7 7-7',left:'M20 12H4M11 5l-7 7 7 7',right:'M4 12h16M13 5l7 7-7 7',zero:'M6 12h12'};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function drawDrum(cv,val,s){
+  const w=cv.clientWidth,h=cv.clientHeight;if(!w)return;
+  const r=Math.min(3,devicePixelRatio||1);cv.width=w*r;cv.height=h*r;
+  const g=cv.getContext('2d'),css=getComputedStyle(document.documentElement);g.scale(r,r);
+  g.fillStyle='#26323E';g.fillRect(0,0,w,h);
+  const per=Math.round(1/s.click),turn=turnOf(s),R=w/2,half=per>=8?14:per===1?6:12;
+  g.textAlign='center';g.font='700 16px -apple-system,system-ui,sans-serif';
+  for(let i=Math.ceil(val-half);i<=val+half;i++){
+    const a=(i-val)/half*Math.PI/2,x=R+Math.sin(a)*R,al=Math.cos(a);
+    const major=((i%per)+per)%per===0,mid=per%2===0&&((i%(per/2))+per/2)%(per/2)===0;
+    g.globalAlpha=Math.max(0,al);g.fillStyle='#F3F6F8';
+    const len=major?22:mid?15:10;g.fillRect(x-1,h-len,major?2.5:1.5,len);
+    if(major&&al>.2){let n=i;if(turn)n=((i%turn)+turn)%turn;g.fillText(String(Math.abs(Math.round(n/per))),x,h-30)}
+  }
+  g.globalAlpha=1;g.fillStyle=css.getPropertyValue('--flag');
+  g.beginPath();g.moveTo(R-8,0);g.lineTo(R+8,0);g.lineTo(R,11);g.fill();g.fillRect(R-1.25,h-24,2.5,24);
+}
+const drums={};
+function turret(id,name,n,pos,neg,ang,sub){
+  const el=$(id),s=scope(),ds=id[0]==='c'?{...s,turn:null}:s,dir=n===0?['Ne touchez à rien','zero']:n>0?pos:neg;
+  if(!el.firstChild)el.innerHTML='<div class="top"><div><div class="name"></div><div class="dir"></div></div><div class="n"></div></div><canvas aria-hidden="true"></canvas><div class="sub"></div>';
+  el.querySelector('.name').textContent=name;
+  el.querySelector('.dir').innerHTML=(dir[1]==='zero'?'':`<svg class="i" viewBox="0 0 24 24" style="stroke:#F5B800;stroke-width:3" aria-hidden="true"><path d="${ARW[dir[1]]}"/></svg>`)+dir[0];
+  el.querySelector('.n').innerHTML=Math.abs(n)+`<small>${Math.abs(n)>1?'clics':'clic'}</small>`;
+  const t=turnOf(s),a=Math.abs(n),parts=[fmt(Math.abs(ang)/unitMrad(s))+' '+s.u];
+  if(t&&a>=t)parts.push(pl(Math.floor(a/t),'tour')+(a%t?' + '+pl(a%t,'clic'):''));
+  if(sub)parts.push(sub);
+  el.querySelector('.sub').innerHTML=parts.map(x=>`<span>${esc(x)}</span>`).join('');
+  const cv=el.querySelector('canvas'),d=drums[id]||(drums[id]={v:0});
+  cancelAnimationFrame(d.raf);const from=d.v,t0=performance.now();
+  if(still||from===n||!cv.clientWidth){d.v=n;drawDrum(cv,n,ds);return}
+  (function f(now){const k=Math.min(1,Math.max(0,(now-t0)/260)),e=1-(1-k)**3;d.v=from+(n-from)*e;drawDrum(cv,d.v,ds);if(k<1)d.raf=requestAnimationFrame(f)})(t0);
+}
+const V=[['Clics haut','up'],['Clics bas','down']],H=[['Clics droite','right'],['Clics gauche','left']];
+/* ═══════════ ÉCRANS ═══════════ */
+const hr=x=>Math.round(x)||12;
+const DIRS=['','1 h','2 h','3 h (droite)','4 h','5 h','6 h (dos)','7 h','8 h','9 h (gauche)','10 h','11 h','12 h (face)'];
+let rVal=null;
+function badLoad(){const l=load();return !(l.v0>50&&l.v0<1500&&l.bc>.01&&l.bc<1.5&&l.zero>=10&&l.zero<=1000&&l.h>=0&&l.max>=20)}
+function drawDist(full=true){
+  drawWind();
+  const l=load(),s=scope();
+  if(document.activeElement!==$('dist'))$('dist').value=st.d;
+  $('dRange').max=l.max;$('dRange').value=st.d;$('rDist').textContent=st.d;
+  const list=l.max<=500?[25,50,100,150,200,250,300,350,400,450,500]:[25,50,100,200,300,400,500,600,700,800,900,1000,1200,1500];
+  $('dChips').innerHTML=list.filter(d=>d<=l.max).map(d=>`<button data-d="${d}" aria-pressed="${d===st.d}">${d}</button>`).join('');
+  const r=badLoad()?null:shot(st.d),msg=[];
+  $('turV').hidden=$('turH').hidden=!r;
+  if(!r){$('dNote').textContent='Calcul impossible à cette distance. Vérifiez la munition dans Matériel.';return}
+  const drop=r.el*st.d/10,drift=r.wi*st.d/10;
+  turret('turV','Tourelle verticale',r.nV,V[0],V[1],r.el,drop>0?`${fmt(drop,drop<10?1:0)} cm trop bas sans correction`:drop<0?`${fmt(-drop,1)} cm trop haut sans correction`:'');
+  turret('turH','Tourelle latérale',r.nH,H[0],H[1],r.wi,noDir()?'visez la cible pour compter le vent':st.w.s>0?`vent : ${fmt(Math.abs(drift),Math.abs(drift)<10?1:0)} cm de dérive`:'pas de vent indiqué');
+  if(s.travel&&Math.abs(r.el)/unitMrad(s)>s.travel/2)msg.push(`Il faut ${fmt(Math.abs(r.el)/unitMrad(s),0)} ${s.u} et la lunette en offre environ ${fmt(s.travel/2,0)} de chaque côté : la tourelle risque d’arriver en butée. Un rail incliné peut aider.`);
+  if(r.mach0>1.2&&r.mach<1.2)msg.push('À cette distance, la balle approche la vitesse du son : le calcul est moins fiable.');
+  $('dNote').textContent=msg.join(' ');
+  if(full){const ex=validRel(l).find(x=>x.d===st.d);rVal=ex?Math.round(ex.m/clickMrad(s)):r.nV;$('rClicks').value=rVal;$('rSave').textContent=ex?'Modifier ce relevé':'Enregistrer ce relevé'}
+}
+function drawCorr(){
+  const c=st.corr,s=scope(),d=num(c.d),k=clickMrad(s),ok=d>0;
+  const v=(Math.abs(num(c.v))||0)*c.sv,h=(Math.abs(num(c.h))||0)*c.sh;
+  for(const b of $('segV').children)b.setAttribute('aria-pressed',+b.dataset.v===c.sv);
+  for(const b of $('segH').children)b.setAttribute('aria-pressed',+b.dataset.v===c.sh);
+  const aV=ok?-v*10/d:0,aH=ok?-h*10/d:0,nV=Math.round(aV/k),nH=Math.round(aH/k);
+  const far=Math.hypot(v,h),q=far?Math.min(50,14+far*2)/far:0;$('pt').style.transform=`translate(${h*q}px,${-v*q}px)`;
+  const rest=(a,n)=>{const r=Math.abs(a-n*k)*d/10;return ok&&r>=.05?`reste ${fmt(r,1)} cm`:''};
+  turret('corV','Tourelle verticale',nV,V[0],V[1],aV,rest(aV,nV));
+  turret('corH','Tourelle latérale',nH,H[0],H[1],aH,rest(aH,nH));
+  const line=(t,cm,n)=>{const x=Math.abs(cm),a=x*10/d;
+    return `<div><b>${t}</b> ${s.u==='MIL'?`${plain(x)} × 10 ÷ ${plain(d)} = ${fmt(a)} MIL`:`${plain(x)} ÷ (2,91 × ${plain(d/100)}) = ${fmt(a/MOA)} MOA`}<br>÷ ${plain(s.click)} = ${fmt(a/k,1)} → ${pl(Math.abs(n),'clic')}</div>`};
+  $('cCalc').innerHTML=!ok?'Entrez la distance de la cible.':(v||h)?(v?line('Vertical',v,nV):'')+(h?line('Latéral',h,nH):''):`1 clic = ${fmt(k*d/10,k*d/10<1?2:1)} cm à ${plain(d)} m`;
+}
+function drawTable(){
+  const s=scope(),l=load();
+  $('tStep').value=st.tStep;if(document.activeElement!==$('tMax'))$('tMax').value=st.tMax;
+  $('tHead').innerHTML=`<tr><th>Distance</th><th>Vertical<br>clics</th><th>${s.u}</th><th>Latéral<br>clics</th><th>${s.u}</th></tr>`;
+  const rel=validRel(l),ds=new Set([DMIN]);let h='';
+  for(let d=st.tStep;d<=Math.min(st.tMax,l.max);d+=st.tStep)ds.add(d);
+  rel.forEach(r=>{if(r.d<=st.tMax)ds.add(r.d)});if(l.zero<=st.tMax)ds.add(l.zero);
+  const cell=(n,a,b)=>`<td class="c">${n?`<span class="d">${n>0?a:b}</span>`:''}${Math.abs(n)}</td>`;
+  if(!badLoad())[...ds].sort((a,b)=>a-b).forEach(d=>{const r=shot(d);if(!r)return;const m=rel.some(x=>x.d===d);
+    h+=`<tr><td>${d} m${m?' <span class="ok" aria-label="vérifié">✓</span>':d===l.zero?' <span class="mute">zéro</span>':''}</td>${cell(r.nV,'haut','bas')}<td>${fmt(Math.abs(r.el)/unitMrad(s),1)}</td>${cell(r.nH,'dr.','g.')}<td>${fmt(Math.abs(r.wi)/unitMrad(s),1)}</td></tr>`});
+  $('tBody').innerHTML=h||'<tr><td colspan="5">Aucune distance à afficher.</td></tr>';
+  $('tFoot').textContent=(noDir()?'Vent non compté : direction de tir inconnue. ':'')+`Vent ${plain(st.w.s)} km/h ${noDir()?'':'de '+DIRS[hr(st.w.dir)]}, ${plain(st.env.t)} °C, ${plain(st.env.a)} m d’altitude.`+(rel.length?' ✓ = clics vérifiés au stand.':'');
+  $('printHead').innerHTML=`<strong>${esc(l.name)}</strong><br>${esc(s.name)}, clic ${plain(s.click)} ${s.u}, zéro ${plain(l.zero)} m`;
+  const old=l.rel.length-rel.length;
+  $('relList').innerHTML=(l.rel.length?l.rel.slice().sort((a,b)=>a.d-b.d).map(r=>{const n=Math.round(r.m/clickMrad(s)),v=rel.includes(r);
+    return `<div class="rel"><span><strong>${r.d} m</strong> : ${pl(Math.abs(n),'clic')} ${n>0?'haut':n<0?'bas':''}${v?'':` <span class="mute">(ignoré, zéro ${plain(r.z)} m)</span>`}</span><button data-r="${l.rel.indexOf(r)}" aria-label="Supprimer le relevé à ${r.d} m">Suppr.</button></div>`}).join(''):'<span class="mute">Aucun relevé. Enregistrez vos clics réels depuis l’écran Distance.</span>')
+    +(old?'<p class="mute">Les relevés ignorés ont été pris avec un autre zéro ou une autre hauteur de lunette.</p>':'');
+}
+const set=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v};
+function drawMat(){
+  const s=scope(),l=load();
+  set('sName',s.name);for(const b of $('segU').children)b.setAttribute('aria-pressed',b.dataset.v===s.u);
+  $('sClick').innerHTML=CLICKS[s.u].map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');$('sClick').value=s.click;
+  set('sTurn',plain(s.turn));$('sTurn').placeholder='facultatif';set('sTravel',plain(s.travel));
+  $('sTravelLab').textContent=`Course totale en hauteur (${s.u})`;
+  $('sInfo').textContent=`1 clic = ${fmt(clickMrad(s)*10)} cm à 100 m. Vérifiez la valeur gravée sur la tourelle : c’est elle qui compte.`;
+  $('sDel').hidden=st.scopes.length<2;$('lDel').hidden=st.loads.length<2;
+  set('lName',l.name);set('lV0',plain(l.v0));set('lZero',plain(l.zero));set('lBc',plain(l.bc));$('lG').value=l.g;set('lH',plain(l.h));set('lMax',plain(l.max));
+  set('eT',plain(st.env.t));set('eA',plain(st.env.a));
+}
+function drawSelects(){
+  $('selScope').innerHTML=st.scopes.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');$('selScope').value=st.si;
+  $('selLoad').innerHTML=st.loads.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');$('selLoad').value=st.li;
+}
+function draw(full=true){
+  for(const b of document.querySelectorAll('nav button')){const on=b.dataset.t===st.tab;if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');$('t-'+b.dataset.t).hidden=!on}
+  ({dist:drawDist,corr:drawCorr,table:drawTable,mat:drawMat})[st.tab](full);save();
+}
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+const setD=d=>{buzz();st.d=Math.max(DMIN,Math.min(load().max,Math.round(d)));draw()};
+function pickLoad(i){st.li=i;const l=load();st.d=Math.min(st.d,l.max);st.tMax=l.max;st.tStep=l.max<=300?25:l.max<=600?50:100}
+/* ═══════════ ÉVÉNEMENTS ═══════════ */
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){document.activeElement.blur();stopAim();st.tab=b.dataset.t;draw();scrollTo(0,0)}};
+$('selScope').onchange=e=>{st.si=+e.target.value;draw()};
+$('selLoad').onchange=e=>{pickLoad(+e.target.value);draw()};
+$('dMinus').onclick=()=>setD(st.d-5);$('dPlus').onclick=()=>setD(st.d+5);
+$('dRange').oninput=e=>setD(+e.target.value);
+$('dChips').onclick=e=>{const b=e.target.closest('button');if(b)setD(+b.dataset.d)};
+$('dist').onfocus=e=>e.target.select();
+$('dist').oninput=e=>{const v=num(e.target.value);if(v>=DMIN&&v<=load().max){st.d=Math.round(v);draw()}};
+$('dist').onchange=e=>{const v=num(e.target.value);e.target.blur();setD(v||st.d)};
+$('wDir').innerHTML=DIRS.map((d,i)=>i?`<option value="${i}">${d}</option>`:'').join('');
+$('wDir').onchange=e=>{st.w.dir=+e.target.value;delete st.w.from;draw(false)};
+$('wSpeed').oninput=e=>{const v=num(e.target.value);st.w.s=v>=0&&v<=150?v:0;delete st.w.api;draw(false)};
+/* ── Vent : météo + boussole ── */
+const ABRI=.75; // vent à ~2 m (hauteur de tir) ≈ 75 % du vent météo mesuré à 10 m, terrain dégagé
+const ROSE=['du nord','du nord-est','d’est','du sud-est','du sud','du sud-ouest','d’ouest','du nord-ouest'],card=a=>ROSE[Math.round(a/45)%8];
+const msg=t=>{$('wMsg').textContent=t||''};
+const rel=()=>{if(st.w.from!=null&&st.az!=null)st.w.dir=((st.w.from-st.az+360)%360)/30};
+async function getWind(){
+  const b=$('wGet');if(!navigator.geolocation){msg('Ce téléphone ne donne pas sa position. Entrez le vent à la main.');return}
+  b.disabled=true;b.textContent='Recherche…';msg();
+  try{
+    const pos=await new Promise((ok,ko)=>navigator.geolocation.getCurrentPosition(ok,ko,{timeout:15000,maximumAge:300000}));
+    const c=new AbortController(),to=setTimeout(()=>c.abort(),12000);
+    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude.toFixed(2)}&longitude=${pos.coords.longitude.toFixed(2)}&current=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kmh`,{signal:c.signal});
+    clearTimeout(to);if(!r.ok)throw 0;const j=await r.json(),q=j.current;
+    if(![q.wind_speed_10m,q.wind_direction_10m].every(Number.isFinite))throw 0;
+    st.w={s:Math.round(q.wind_speed_10m*ABRI),dir:st.w.dir,from:q.wind_direction_10m,api:{v:q.wind_speed_10m,g:q.wind_gusts_10m,t:Date.now()}};
+    if(Number.isFinite(q.temperature_2m))st.env.t=Math.round(q.temperature_2m);
+    if(Number.isFinite(j.elevation))st.env.a=Math.round(j.elevation);
+    rel();if(st.az==null)msg('Vent trouvé. Appuyez maintenant sur « Viser la cible » pour calculer le côté.');
+  }catch(e){msg(e&&e.code===1?'Position refusée. Autorisez la localisation pour ce site, ou entrez le vent à la main.':e&&e.code?'Position introuvable. Réessayez dehors, ou entrez le vent à la main.':'Météo injoignable. Vérifiez le réseau, ou entrez le vent à la main.')}
+  b.disabled=false;b.textContent=st.w.api?'Actualiser':'Vent météo';draw(false);
+}
+$('wGet').onclick=getWind;
+let aim=null;
+function onOri(e){
+  let a=null;if(Number.isFinite(e.webkitCompassHeading))a=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)a=360-e.alpha;
+  if(a==null)return;aim.ok=true;st.az=Math.round(a)%360;rel();draw(false);
+}
+function stopAim(){if(!aim)return;removeEventListener('deviceorientation',onOri);removeEventListener('deviceorientationabsolute',onOri);clearTimeout(aim.to);aim=null;$('azGet').textContent='Viser la cible';$('azGet').classList.remove('main')}
+$('azGet').onclick=async()=>{
+  if(aim){stopAim();msg(st.w.from==null?'Direction enregistrée. Appuyez sur « Vent météo ».':'');draw(false);return}
+  const D=window.DeviceOrientationEvent,no='Boussole indisponible. Entrez la direction de tir en degrés.';
+  if(!D){msg(no);return}
+  if(D.requestPermission){try{if(await D.requestPermission()!=='granted')throw 0}catch(e){msg('Boussole refusée. Entrez la direction de tir en degrés.');return}}
+  aim={ok:false};addEventListener('deviceorientation',onOri);addEventListener('deviceorientationabsolute',onOri);
+  aim.to=setTimeout(()=>{if(aim&&!aim.ok){stopAim();msg(no)}},3000);
+  $('azGet').textContent='Valider';$('azGet').classList.add('main');msg('Téléphone à plat, haut de l’écran vers la cible, loin de l’arme et du métal. Puis « Valider ».');
+};
+$('az').onchange=e=>{const v=num(e.target.value);e.target.blur();st.az=Number.isFinite(v)?((Math.round(v)%360)+360)%360:null;rel();msg();draw(false)};
+function drawWind(){
+  const w=st.w,ap=w.api;set('wSpeed',plain(w.s));$('wDir').value=hr(w.dir);set('az',st.az==null?'':st.az);
+  const a=w.dir*30,known=w.s>0&&(w.from==null||st.az!=null);
+  $('rose').setAttribute('aria-label',known?'Vent venant de '+DIRS[hr(w.dir)]:'Direction du vent inconnue');
+  $('rose').innerHTML=`<circle cx="50" cy="54" r="40" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2"/><circle cx="50" cy="14" r="8" fill="currentColor"/><circle cx="50" cy="14" r="3" fill="#F5B800"/><path d="M50 62V48" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`+(known?`<g transform="rotate(${a} 50 54)"><path d="M50 18v22M42 33l8 9 8-9" fill="none" stroke="#F5B800" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>`:'');
+  const L=[];
+  if(ap){const mn=Math.round((Date.now()-ap.t)/60000);
+    L.push(`Météo : ${fmt(ap.v,0)} km/h ${card(w.from??0)}, il y a ${mn<60?mn+' min':mn<2880?Math.round(mn/60)+' h':Math.round(mn/1440)+' jours'}.`);
+    if(w.from==null)L[0]=`Météo : ${fmt(ap.v,0)} km/h. Côté choisi à la main.`;
+    if(mn>60)L.push('À actualiser.');
+    L.push(`Compté ${fmt(w.s,0)} km/h à hauteur de tir.`);
+    if(ap.g*ABRI>w.s+3&&!badLoad()){const g=solve(load(),st.env,{s:ap.g*ABRI,dir:w.dir}),x=g&&g.at(st.d);if(x&&known)L.push(`Rafales : ${pl(Math.abs(Math.round(x.wi/clickMrad(scope()))),'clic')}.`)}
+    $('wGet').textContent='Actualiser';
+  }else L.push(w.s>0?'Saisi à la main. Le haut du cercle est la cible.':'Cherchez le vent par la météo, ou entrez-le à la main.');
+  $('wInfo').textContent=L.join(' ');
+}
+$('wSpeed').onfocus=e=>e.target.select();
+const rStep=k=>{const v=num($('rClicks').value);rVal=(Number.isFinite(v)?Math.round(v):0)+k;$('rClicks').value=rVal};
+$('rMinus').onclick=()=>rStep(-1);$('rPlus').onclick=()=>rStep(1);
+$('rSave').onclick=()=>{const v=num($('rClicks').value),l=load();if(!Number.isFinite(v))return;
+  if(st.d===l.zero){$('rSave').textContent='C’est votre distance de zéro : toujours 0 clic';return}
+  l.rel=l.rel.filter(r=>r.d!==st.d);l.rel.push({d:st.d,m:Math.round(v)*clickMrad(scope()),z:l.zero,h:l.h});draw();$('rSave').textContent='Relevé enregistré ✓'};
+$('cDist').value=st.corr.d;$('cV').value=st.corr.v;$('cH').value=st.corr.h;
+[['cDist','d'],['cV','v'],['cH','h']].forEach(([i,k])=>$(i).oninput=e=>{st.corr[k]=e.target.value;draw()});
+['cDist','cV','cH'].forEach(i=>{$(i).onfocus=e=>e.target.select();$(i).onkeydown=e=>{if(e.key==='Enter')e.target.blur()}});
+$('cReset').onclick=()=>{st.corr.v=st.corr.h='';$('cV').value=$('cH').value='';draw()};
+$('segV').onclick=e=>{if(e.target.dataset.v){st.corr.sv=+e.target.dataset.v;draw()}};
+$('segH').onclick=e=>{if(e.target.dataset.v){st.corr.sh=+e.target.dataset.v;draw()}};
+$('tStep').onchange=e=>{st.tStep=+e.target.value;draw()};
+$('tMax').oninput=e=>{const v=num(e.target.value);if(v>=10){st.tMax=v;draw()}};
+$('print').onclick=()=>print();
+$('relList').onclick=e=>{const b=e.target.closest('button');if(b){load().rel.splice(+b.dataset.r,1);draw()}};
+$('sName').oninput=e=>{scope().name=e.target.value||'Lunette';drawSelects();save()};
+$('segU').onclick=e=>{const u=e.target.dataset.v,s=scope();if(u&&u!==s.u){s.u=u;s.click=CLICKS[u][0][0];s.turn=s.travel=null;draw()}};
+$('sClick').onchange=e=>{scope().click=+e.target.value;draw()};
+$('sTurn').oninput=e=>{const v=num(e.target.value);scope().turn=v>0?Math.round(v):null;save()};
+$('sTravel').oninput=e=>{const v=num(e.target.value);scope().travel=v>0?v:null;save()};
+$('sDel').onclick=()=>{if(confirm('Supprimer « '+scope().name+' » ?')){st.scopes.splice(st.si,1);st.si=0;drawSelects();draw()}};
+$('lDel').onclick=()=>{if(confirm('Supprimer « '+load().name+' » et ses relevés ?')){st.loads.splice(st.li,1);pickLoad(0);drawSelects();draw()}};
+$('lName').oninput=e=>{load().name=e.target.value||'Munition';drawSelects();save()};
+[['lV0','v0'],['lZero','zero'],['lBc','bc'],['lH','h'],['lMax','max']].forEach(([i,k])=>$(i).onchange=e=>{
+  const v=num(e.target.value),l=load(),old=l[k],lim={v0:[50,1500],zero:[10,1000],bc:[.01,1.5],h:[0,20],max:[50,2000]}[k];e.target.blur();
+  if(v>=lim[0]&&v<=lim[1])l[k]=k==='max'||k==='zero'?Math.round(v):v;else l[k]=old;
+  if(k==='max'){st.d=Math.min(st.d,l.max);st.tMax=l.max}draw()});
+$('lG').onchange=e=>{load().g=e.target.value;draw()};
+$('eT').onchange=e=>{const v=num(e.target.value);e.target.blur();if(v>=-40&&v<=55)st.env.t=v;draw()};
+$('eA').onchange=e=>{const v=num(e.target.value);e.target.blur();if(v>=-100&&v<=4500)st.env.a=v;draw()};
+const opts=a=>'<option value="">Choisir…</option>'+a.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
+$('sAdd').innerHTML=opts(SCOPES);$('lAdd').innerHTML=opts(LOADS);
+$('sAdd').onchange=e=>{if(e.target.value==='')return;st.scopes.push(clone(SCOPES[+e.target.value]));st.si=st.scopes.length-1;e.target.value='';drawSelects();draw();scrollTo(0,0)};
+$('lAdd').onchange=e=>{if(e.target.value==='')return;st.loads.push(clone(LOADS[+e.target.value]));pickLoad(st.loads.length-1);e.target.value='';drawSelects();draw();scrollTo(0,0)};
+addEventListener('resize',()=>draw(false));
+drawSelects();draw();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
