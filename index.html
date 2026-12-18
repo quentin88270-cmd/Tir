@@ -64,8 +64,9 @@ input[type=range]{width:100%;height:36px;margin:8px 0 2px;accent-color:var(--fla
 .turret .sub{padding:9px 16px 12px;font-size:15px;color:#D5DDE4;display:flex;flex-wrap:wrap;gap:2px 16px}
 .note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:15px;margin-bottom:12px}
 .note:empty{display:none}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .f{display:block;font-size:14px;color:var(--mute);margin-bottom:10px;min-width:0}
+.f textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);padding:10px;font:inherit;font-size:17px}
 .f input,.f select{display:block;width:100%;height:46px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);padding:0 10px;font-size:17px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:4px 0 10px}
 .seg button{height:46px;border:0;background:var(--field);font-weight:600}
@@ -109,6 +110,53 @@ nav button[aria-current=page]{color:var(--ink);border-top-color:var(--flag)}
 nav svg{width:23px;height:23px}
 svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .printhead{display:none}
+/* ── v3 ── */
+h1{font-size:28px;line-height:1.15;letter-spacing:-.02em;margin:14px 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:20px 0 8px}
+#hdScope{margin:8px 0 0;font-size:14px;color:#B5C1CC}
+nav div{grid-template-columns:repeat(5,1fr)}
+.btn svg{width:22px;height:22px;vertical-align:-5px;margin-right:8px}
+.btn.ghost{border:0;background:none;color:var(--mute);font-weight:600}
+.lnk{border:0;background:none;min-height:44px;padding:0 4px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.start{padding:calc(20px + env(safe-area-inset-top)) 0 10px}
+.start img{border-radius:20px;display:block}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0;margin:18px 0 14px;font-size:13px;color:var(--mute)}
+.steps li{border-top:5px solid var(--line);padding-top:5px}
+.steps li.on{border-color:var(--flag);color:var(--ink);font-weight:650}.steps li.ok{border-color:var(--flag)}
+.empty{padding:22px 18px}.empty h2{margin-top:0}.empty .btn{margin-top:14px}
+.err{color:var(--warn);font-size:14px;margin:-4px 0 10px}.err:empty{display:none}
+.f.bad input,.f.bad select{border:2px solid var(--warn)}
+.f small{display:block;font-size:13px;margin-top:4px}
+.f input::placeholder{color:var(--mute);opacity:.75}
+.two{display:grid;grid-template-columns:1fr 108px;gap:8px}
+.who,.shhd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.who h2{font-size:26px;margin:4px 0}
+.list{padding:2px 14px}
+.it{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);min-height:60px}
+.it .go{flex:1;min-width:0;text-align:left;border:0;background:none;padding:8px 0}
+.it b{display:block;font-size:17px;overflow-wrap:anywhere}.it span{color:var(--mute);font-size:14px}
+.it .use{flex:none;min-width:44px;height:38px;border-radius:8px;border:1px solid var(--line);background:none;font-weight:650;font-size:14px;padding:0 10px}
+.it .use[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:var(--flagink)}
+.list .add{display:block;width:100%;min-height:54px;border:0;background:none;font-weight:650;text-align:left;padding:0}
+dialog{border:0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));color:var(--ink);background:var(--surface);width:100%;max-width:560px;margin:auto auto 0;border-radius:16px 16px 0 0;max-height:calc(100dvh - 20px - env(safe-area-inset-top));overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(10,15,20,.6)}
+#ph{height:calc(100dvh - 20px - env(safe-area-inset-top))}
+#phHelp{font-weight:600;min-height:2.8em;margin:0 0 8px}
+#phWrap{position:relative;border-radius:10px;overflow:hidden;background:var(--drum2)}
+#phCv{display:block;width:100%;touch-action:none;cursor:crosshair}
+#phZoom{position:absolute;top:8px;left:8px;width:120px;height:120px;border-radius:50%;border:3px solid #F5B800;pointer-events:none}
+#phZoom[hidden]{display:none}#phZoom.r{left:auto;right:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.stats div{background:var(--surface);padding:12px 10px}.stats b{display:block;font-size:26px;line-height:1.1;letter-spacing:-.02em}.stats span{font-size:13px;color:var(--mute)}
+.se{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:start}
+.se .d{font-size:22px;font-weight:750}.se p{grid-column:1/-1;margin:2px 0 0;overflow-wrap:anywhere}
+.tro{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 8px;text-align:center;font-size:13px;line-height:1.25}
+.tro svg{width:58px;height:58px;display:block;margin:0 auto 6px}.tro b{display:block}.tro .no{color:var(--mute)}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,24px);background:var(--flag);color:var(--flagink);font-weight:650;padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.22s;z-index:9;width:max-content;max-width:calc(100% - 32px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+[hidden]{display:none!important}
+
 @media print{
   :root{--ink:#000;--mute:#333;--line:#999;--surface:#fff;--bg:#fff;--ok:#000}
   header,nav,.noprint{display:none!important} body{padding:0;background:#fff} main{padding:0}
@@ -117,14 +165,32 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 </style>
 </head>
 <body>
-<header><div class="wrap pick">
-  <label>Lunette<select id="selScope"></select></label>
-  <label>Arme et munition<select id="selLoad"></select></label>
+<header id="hd"><div class="wrap">
+  <div class="pick">
+    <label>Arme<select id="selRifle"></select></label>
+    <label>Munition<select id="selAmmo"></select></label>
+  </div>
+  <p id="hdScope"></p>
 </div></header>
 
 <main class="wrap">
+<!-- ACCUEIL : création du profil -->
+<section id="t-start" hidden>
+  <div class="start">
+    <img src="icon-192.png" alt="" width="84" height="84">
+    <h1 id="stTitle"></h1>
+    <p id="stText"></p>
+    <ol class="steps" id="stSteps" aria-label="Étapes"></ol>
+    <div id="stForm"></div>
+    <button class="btn ghost" id="stSkip">Plus tard</button>
+    <button class="btn ghost" id="stImport">J’ai déjà une sauvegarde</button>
+  </div>
+</section>
+
+<section id="t-empty" hidden><div class="card empty"><h2 id="emTitle"></h2><p class="mute" id="emText"></p><button class="btn main" id="emBtn"></button></div></section>
+
 <!-- DISTANCE -->
-<section id="t-dist">
+<section id="t-dist" hidden>
   <div class="card">
     <div class="dist">
       <button class="step" id="dMinus" aria-label="Moins 5 mètres">−</button>
@@ -139,6 +205,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   <div class="turret" id="turH"></div>
   </div>
   <div class="note" id="dNote"></div>
+  <button class="btn main" id="toLog" style="margin-bottom:12px">Noter cette série au carnet</button>
   <div class="card">
     <div class="windtop">
       <div><strong>Vent</strong><p class="mute" id="wInfo"></p></div>
@@ -157,9 +224,20 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
     <label class="f" style="margin:0">Direction de tir (degrés, 0 = nord, 90 = est)<input id="az" inputmode="numeric" enterkeyhint="done" placeholder="Utilisez « Viser la cible »"></label>
     </details>
   </div>
+  <details class="card" id="slBox">
+    <summary><span>Tir en pente<span id="slNow"></span></span></summary>
+    <p class="mute">Vers le haut ou vers le bas, la balle chute moins par rapport à la visée. Entrez la distance en ligne droite, celle du télémètre.</p>
+    <div class="dist" style="margin:10px 0 12px">
+      <button class="step" id="slMinus" aria-label="Un degré de moins">−</button>
+      <div class="big"><input id="slope" inputmode="text" aria-label="Pente en degrés" style="font-size:36px"><span>degrés</span></div>
+      <button class="step" id="slPlus" aria-label="Un degré de plus">+</button>
+    </div>
+    <div class="row"><button class="btn" id="slGet">Mesurer</button><button class="btn" id="slZero">Terrain plat</button></div>
+    <p class="note" id="slMsg" role="status" style="margin:12px 0 0"></p>
+  </details>
   <details class="card" id="relBox">
-    <summary><span>Noter mes clics réels à <span id="rDist"></span> m</span></summary>
-    <p class="mute">Une fois au centre, entrez les clics affichés en hauteur depuis votre zéro. L’appli recale toutes les distances autour.</p>
+    <summary><span>Corriger l’appli avec mes clics réels</span></summary>
+    <p class="mute">Vous êtes au centre à <span id="rDist"></span> m ? Entrez les clics affichés en hauteur depuis votre zéro. L’appli recale les autres distances.</p>
     <div class="dist" style="margin-top:10px">
       <button class="step" id="rMinus" aria-label="Un clic de moins">−</button>
       <div class="big"><input id="rClicks" inputmode="text" aria-label="Clics réels en hauteur" style="font-size:36px"><span>clics</span></div>
@@ -172,6 +250,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 <!-- CORRIGER -->
 <section id="t-corr" hidden>
   <h2>Corriger un impact</h2>
+  <button class="btn main" id="phOpen" style="margin-bottom:12px"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo de la cible</button>
   <div class="card phrase">
     <div class="ln">Je tire à <input id="cDist" inputmode="decimal" enterkeyhint="done" aria-label="Distance en mètres" maxlength="5"> m.</div>
     <div class="ln">Je suis trop
@@ -196,7 +275,7 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   <h2 class="noprint">Table de clics</h2>
   <div class="card">
     <div class="row noprint">
-      <label class="f">Jusqu’à (m)<input id="tMax" inputmode="numeric"></label>
+      <label class="f">Jusqu’à (m)<input id="tMax" inputmode="numeric" enterkeyhint="done"></label>
       <label class="f">Tous les<select id="tStep"><option value="10">10 m</option><option value="25">25 m</option><option value="50">50 m</option><option value="100">100 m</option></select></label>
     </div>
     <div class="printhead" id="printHead"></div>
@@ -207,54 +286,57 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
   <div class="noprint"><h2>Relevés au stand</h2><div class="card" id="relList"></div></div>
 </section>
 
-<!-- MATERIEL -->
-<section id="t-mat" hidden>
-  <h2>Lunette</h2>
-  <div class="card">
-    <label class="f">Nom<input id="sName" maxlength="40"></label>
-    <span class="mute">Unité de la tourelle</span>
-    <div class="seg" id="segU" role="group" aria-label="Unité de la tourelle"><button data-v="MIL">MIL (MRAD)</button><button data-v="MOA">MOA</button></div>
-    <div class="row">
-      <label class="f">Valeur d’un clic<select id="sClick"></select></label>
-      <label class="f">Clics par tour<input id="sTurn" inputmode="numeric"></label>
-    </div>
-    <label class="f"><span id="sTravelLab"></span><input id="sTravel" inputmode="decimal" placeholder="facultatif"></label>
-    <p class="mute" id="sInfo"></p>
-    <button class="btn del" id="sDel">Supprimer cette lunette</button>
-  </div>
-  <label class="f">Ajouter une lunette<select id="sAdd"></select></label>
+<!-- CARNET -->
+<section id="t-log" hidden>
+  <h2>Carnet de tir</h2>
+  <div class="stats" id="lgStats"></div>
+  <button class="btn main" id="lgAdd" style="margin-bottom:12px">Ajouter une série</button>
+  <div id="lgList"></div>
+  <h2>Trophées</h2>
+  <div class="card tro" id="lgTro"></div>
+</section>
 
-  <h2>Arme et munition</h2>
-  <div class="card">
-    <label class="f">Nom<input id="lName" maxlength="40"></label>
-    <div class="row">
-      <label class="f">Vitesse initiale (m/s)<input id="lV0" inputmode="decimal"></label>
-      <label class="f">Zéro réglé à (m)<input id="lZero" inputmode="decimal"></label>
-      <label class="f">Coefficient (BC)<input id="lBc" inputmode="decimal"></label>
-      <label class="f">Type de BC<select id="lG"><option>G1</option><option>G7</option></select></label>
-      <label class="f">Hauteur lunette (cm)<input id="lH" inputmode="decimal"></label>
-      <label class="f">Distance max (m)<input id="lMax" inputmode="numeric"></label>
-    </div>
-    <p class="mute">Vitesse et BC : sur la boîte ou le site du fabricant. Hauteur : de l’axe du canon à l’axe de la lunette.</p>
-    <button class="btn del" id="lDel">Supprimer cette munition</button>
-  </div>
-  <label class="f">Ajouter une munition<select id="lAdd"></select></label>
-
-  <h2>Conditions du jour</h2>
+<!-- PROFIL -->
+<section id="t-prof" hidden>
+  <div class="who"><h2 id="pName"></h2><button class="lnk" id="pEdit">Modifier</button></div>
+  <h3>Mes armes</h3><div class="card list" id="pRifles"></div>
+  <h3>Mes lunettes</h3><div class="card list" id="pScopes"></div>
+  <h3>Mes munitions</h3><div class="card list" id="pAmmos"></div>
+  <h3>Conditions du jour</h3>
   <div class="card"><div class="row">
-    <label class="f" style="margin:0">Température (°C)<input id="eT" inputmode="text"></label>
-    <label class="f" style="margin:0">Altitude (m)<input id="eA" inputmode="numeric"></label>
+    <label class="f">Température (°C)<input id="eT" inputmode="text" enterkeyhint="done"></label>
+    <label class="f">Altitude (m)<input id="eA" inputmode="text" enterkeyhint="done"></label>
+    <label class="f" style="margin:0">Distance max (m)<input id="eMax" inputmode="numeric" enterkeyhint="done"></label>
   </div></div>
+  <h3>Sauvegarde</h3>
+  <div class="card">
+    <p class="mute" style="margin-top:0">Tout est enregistré sur ce téléphone. Gardez une copie pour en changer sans rien perdre.</p>
+    <div class="row" style="margin-top:12px"><button class="btn main" id="bkOut">Exporter</button><button class="btn" id="bkIn">Importer</button></div>
+    <input type="file" id="bkFile" accept=".json,application/json" hidden>
+  </div>
   <p class="mute">Le calcul est une estimation : confirmez toujours vos clics au stand, en commençant par les courtes distances. Météo : Open-Meteo.com (CC BY 4.0). © BERNARD 2026</p>
 </section>
 </main>
 
-<nav aria-label="Navigation"><div class="wrap">
+<nav aria-label="Navigation" id="nav"><div class="wrap">
   <button data-t="dist"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg>Distance</button>
   <button data-t="corr"><svg class="i" viewBox="0 0 24 24"><path d="M7 3v18M3 7l4-4 4 4M17 21V3M13 17l4 4 4-4"/></svg>Corriger</button>
   <button data-t="table"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16M10 5v14"/></svg>Table</button>
-  <button data-t="mat"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Matériel</button>
+  <button data-t="log"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h13v18H6zM6 7H4M6 12H4M6 17H4M10 8h5M10 12h5"/></svg>Carnet</button>
+  <button data-t="prof"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Profil</button>
 </div></nav>
+
+<dialog id="sheet" aria-labelledby="shTitle"><div class="shhd"><h2 id="shTitle"></h2><button class="lnk" id="shClose">Fermer</button></div><div id="shBody"></div></dialog>
+
+<dialog id="ph" aria-labelledby="phTitle">
+  <div class="shhd"><h2 id="phTitle">Photo de la cible</h2><button class="lnk" id="phClose">Fermer</button></div>
+  <p id="phHelp" role="status"></p>
+  <label class="f" id="phCmBox">Longueur connue sur la cible (cm)<input id="phCm" inputmode="decimal" enterkeyhint="done" placeholder="ex. 20"></label>
+  <div id="phWrap"><canvas id="phCv" aria-label="Photo de la cible, touchez pour placer les points"></canvas><canvas id="phZoom" width="240" height="240" hidden></canvas></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="phUndo">Annuler le point</button><button class="btn main" id="phDone">Calculer</button></div>
+</dialog>
+<input type="file" id="phFile" accept="image/*" hidden>
+<div id="toast" role="status"></div>
 
 <script>
 'use strict';
@@ -270,7 +352,7 @@ function cd(T,m){
 /* Trajectoire point-masse, Runge-Kutta 4. x vers la cible, y vers le haut, z vers la droite (m) */
 function fly(p,ang,xmax){
   const T=p.g==='G7'?G7:G1,K=p.rho*Math.PI/(8*p.bc*703.0696),dt=.002;
-  const acc=(vx,vy,vz)=>{const ux=vx-p.wx,uz=vz-p.wz,u=Math.hypot(ux,vy,uz),k=K*cd(T,u/p.c)*u;return[-k*ux,-k*vy-9.80665,-k*uz]};
+  const acc=(vx,vy,vz)=>{const ux=vx-p.wx,uz=vz-p.wz,u=Math.hypot(ux,vy,uz),k=K*cd(T,u/p.c)*u;return[-k*ux-9.80665*Math.sin(p.sl),-k*vy-9.80665*Math.cos(p.sl),-k*uz]};
   let s=[0,-p.h,0,p.v0*Math.cos(ang),p.v0*Math.sin(ang),0];const out=[s];
   const add=(a,k,f)=>a.map((v,i)=>v+k[i]*f),der=s=>[s[3],s[4],s[5],...acc(s[3],s[4],s[5])];
   for(let i=0;i<6000&&s[0]<xmax&&s[3]>40;i++){
@@ -284,62 +366,75 @@ function at(tr,x){
   while(b-a>1){const c=(a+b)>>1;if(tr[c][0]<=x)a=c;else b=c}
   const f=(x-tr[a][0])/(tr[b][0]-tr[a][0]);return tr[a].map((v,i)=>v+(tr[b][i]-v)*f);
 }
-function solve(load,env,wind){
+function solve(load,env,wind,slope=0){
   const TK=env.t+273.15,P=101325*Math.pow(1-2.25577e-5*env.a,5.25588);
   const r=wind.dir*Math.PI/6,w=wind.s/3.6;
-  const base={g:load.g,bc:load.bc,v0:load.v0,h:load.h/100,rho:P/(287.05*TK),c:20.0468*Math.sqrt(TK)};
+  const base={g:load.g,bc:load.bc,v0:load.v0,h:load.h/100,rho:P/(287.05*TK),c:20.0468*Math.sqrt(TK),sl:0};
   let ang=0;const calm={...base,wx:0,wz:0};
   for(let i=0;i<8;i++){const s=at(fly(calm,ang,load.zero),load.zero);if(!s)return null;ang-=Math.atan(s[1]/load.zero);if(Math.abs(s[1])<1e-5)break}
-  const tr=fly({...base,wx:-w*Math.cos(r),wz:-w*Math.sin(r)},ang,Math.max(load.max,load.zero)+10);
+  const tr=fly({...base,sl:slope*Math.PI/180,wx:-w*Math.cos(r),wz:-w*Math.sin(r)},ang,Math.max(load.max,load.zero)+10);
   return{at:d=>{const s=at(tr,d);return s&&{y:s[1],z:s[2],el:-s[1]/d*1000,wi:-s[2]/d*1000,mach:Math.hypot(s[3],s[4],s[5])/base.c}},mach0:load.v0/base.c};
 }
-/* ═══════════ LUNETTES & MUNITIONS ═══════════ */
+/* ═══════════ UNITÉS & OUTILS ═══════════ */
 const MOA=Math.PI/10800*1000; // 1 MOA en mrad (0,2909)
-const CLICKS={MIL:[[.1,'0,1 MIL (1 cm à 100 m)'],[.05,'0,05 MIL (0,5 cm à 100 m)'],[.2,'0,2 MIL (2 cm à 100 m)']],
-              MOA:[[.25,'1/4 MOA'],[.125,'1/8 MOA'],[.5,'1/2 MOA'],[1,'1 MOA']]};
-const S=(name,u,click,turn,travel)=>({name,u,click,turn,travel});
-const SCOPES=[
-  S('Vortex Crossfire II 4-12x40 AO','MOA',.25,60,50),
-  S('Vortex Diamondback Tactical 4-16x44 MOA','MOA',.25,60,85),
-  S('Vortex Diamondback Tactical 4-16x44 MRAD','MIL',.1,60,25),
-  S('Vortex Diamondback Tactical 6-24x50 MOA','MOA',.25,60,65),
-  S('Vortex Diamondback Tactical 6-24x50 MRAD','MIL',.1,60,19),
-  S('Athlon Argos BTR Gen2 6-24x50 MOA','MOA',.25,60,60),
-  S('Athlon Argos BTR Gen2 6-24x50 MIL','MIL',.1,60,18),
-  S('Hawke Vantage 30 WA FFP 6-24x50 MRAD','MIL',.1,60,null),
-  S('Hawke Sidewinder 30 FFP 6-24x56 MRAD','MIL',.1,null,20),
-  S('Hawke Sidewinder 30 FFP 6-24x56 MOA','MOA',.25,null,69),
-  S('Autre lunette en MIL','MIL',.1,null,null),
-  S('Autre lunette en MOA','MOA',.25,null,null)];
-const L=(name,v0,bc,g,h,zero,max)=>({name,v0,bc,g,h,zero,max,rel:[]});
-const LOADS=[
-  L('22 LR 40 gr (CCI Standard)',326,.12,'G1',6.5,50,500),
-  L('223 Rem 69 gr (Federal GMM)',899,.301,'G1',6.5,100,500),
-  L('308 Win 168 gr (Federal GMM)',808,.462,'G1',5,100,500),
-  L('308 Win 175 gr (Federal GMM)',792,.505,'G1',5,100,500),
-  L('6.5 Creedmoor 140 gr (Hornady ELD-M)',826,.326,'G7',5,100,500),
-  L('Autre munition',800,.45,'G1',5,100,500)];
-/* ═══════════ ÉTAT ═══════════ */
-const DMIN=25,DMAX=500; // plage de distances (m)
-const KEY='clics_tir_v1',clone=o=>JSON.parse(JSON.stringify(o));
-let st={scopes:[clone(SCOPES[0])],loads:[clone(LOADS[0]),clone(LOADS[2])],si:0,li:0,d:100,w:{s:0,dir:3},env:{t:15,a:300},corr:{d:'100',v:'',h:'',sv:1,sh:1},tStep:50,tMax:500,plage:1,tab:'dist'};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.scopes&&o.scopes.length&&o.loads&&o.loads.length){if(!o.plage){o.loads.forEach(l=>l.max=DMAX);o.tMax=DMAX;o.tStep=50;o.plage=1;o.d=Math.max(DMIN,Math.min(DMAX,o.d||100))}st={...st,...o}}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const CLK=[['MOA|0.25','1/4 MOA (0,73 cm à 100 m)'],['MOA|0.125','1/8 MOA (0,36 cm à 100 m)'],['MOA|0.5','1/2 MOA (1,45 cm à 100 m)'],['MOA|1','1 MOA (2,91 cm à 100 m)'],
+  ['MIL|0.1','0,1 MIL (1 cm à 100 m)'],['MIL|0.05','0,05 MIL (0,5 cm à 100 m)'],['MIL|0.2','0,2 MIL (2 cm à 100 m)']];
+const clkName=s=>(CLK.find(c=>c[0]===s.u+'|'+s.click)||['',plain(s.click)+' '+s.u])[1].replace(/ \(.*/,'');
 const $=id=>document.getElementById(id);
-const scope=()=>st.scopes[st.si],load=()=>st.loads[st.li];
 const num=v=>{const s=String(v).trim().replace(',','.').replace('−','-');return s===''?NaN:Number(s)};
 const fmt=(v,n=2)=>(Object.is(v,-0)||Math.abs(v)<.5*10**-n?0:v).toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
 const plain=v=>v==null?'':String(v).replace('.',',');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const unitMrad=s=>s.u==='MOA'?MOA:1,clickMrad=s=>s.click*unitMrad(s),turnOf=s=>s.turn||0;
 const pl=(n,w)=>n+' '+w+(Math.abs(n)>1?'s':'');
-let memo={k:'',v:null};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const unitMrad=s=>s.u==='MOA'?MOA:1,clickMrad=s=>s.click*unitMrad(s),turnOf=s=>s.turn||0;
+/* ═══════════ ÉTAT (vide au départ) ═══════════ */
+const DMIN=25,DMAX=500,KEY='clics_tir_v3';
+const ZERO=()=>({v:3,name:'',skip:false,scopes:[],rifles:[],ammos:[],rel:[],log:[],ri:null,d:100,max:DMAX,w:{s:0,dir:3},env:{t:15,a:300},az:null,slope:0,corr:{d:'100',v:'',h:'',sv:1,sh:1},tStep:50,tMax:DMAX,phCm:'',tro:[],tab:'dist'});
+/* Contrôle strict : sert à l'ouverture et à l'import d'une sauvegarde */
+function clean(o){
+  if(!o||typeof o!=='object'||o.v!==3)return null;
+  const z=ZERO(),s=v=>String(v??'').slice(0,60),n=(v,a,b)=>Number.isFinite(v)&&v>=a&&v<=b,arr=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'):[],id=v=>String(v??'').replace(/\W/g,'').slice(0,20);
+  z.name=s(o.name);z.skip=!!o.skip;
+  z.scopes=arr(o.scopes).filter(x=>CLK.some(c=>c[0]===x.u+'|'+x.click)).map(x=>({id:id(x.id),name:s(x.name),u:x.u,click:x.click,turn:n(x.turn,1,1000)?x.turn:null,travel:n(x.travel,1,500)?x.travel:null}));
+  z.ammos=arr(o.ammos).filter(x=>n(x.v0,50,1500)&&n(x.bc,.01,1.5)).map(x=>({id:id(x.id),name:s(x.name),v0:x.v0,bc:x.bc,g:x.g==='G7'?'G7':'G1'}));
+  z.rifles=arr(o.rifles).filter(x=>n(x.h,0,20)&&n(x.zero,10,1000)).map(x=>({id:id(x.id),name:s(x.name),cal:s(x.cal),h:x.h,zero:x.zero,scope:id(x.scope),ammo:id(x.ammo)}));
+  z.rel=arr(o.rel).filter(x=>n(x.d,10,2000)&&n(x.m,-200,200)&&x.c).map(x=>({r:id(x.r),a:id(x.a),d:x.d,m:x.m,z:+x.z,h:+x.h,c:{t:+x.c.t||0,a:+x.c.a||0,s:+x.c.s||0}}));
+  z.log=arr(o.log).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&n(x.d,1,3000)).map(x=>({id:id(x.id),date:x.date,d:x.d,shots:n(x.shots,1,9999)?x.shots:null,group:n(x.group,.01,500)?x.group:null,rifle:s(x.rifle),ammo:s(x.ammo),scope:s(x.scope),clics:s(x.clics),cond:s(x.cond),note:String(x.note??'').slice(0,500)}));
+  z.ri=id(o.ri)||null;z.max=n(o.max,50,2000)?o.max:DMAX;z.d=n(o.d,DMIN,z.max)?o.d:100;
+  z.tMax=n(o.tMax,25,2000)?o.tMax:z.max;z.tStep=[10,25,50,100].includes(o.tStep)?o.tStep:50;
+  if(o.env&&n(o.env.t,-40,55)&&n(o.env.a,-100,4500))z.env={t:o.env.t,a:o.env.a};
+  z.slope=n(o.slope,-60,60)?o.slope:0;z.az=n(o.az,0,360)?o.az:null;z.phCm=s(o.phCm);z.tro=Array.isArray(o.tro)?o.tro.map(s):[];
+  const w=o.w||{};if(n(w.s,0,150)&&n(w.dir,0,12)){z.w={s:w.s,dir:w.dir};if(n(w.from,0,360))z.w.from=w.from;if(w.api&&n(w.api.v,0,400)&&n(w.api.t,0,9e15))z.w.api={v:w.api.v,g:n(w.api.g,0,400)?w.api.g:0,t:w.api.t}}
+  const c=o.corr||{};z.corr={d:s(c.d)||'100',v:s(c.v),h:s(c.h),sv:c.sv===-1?-1:1,sh:c.sh===-1?-1:1};
+  if(['dist','corr','table','log','prof'].includes(o.tab))z.tab=o.tab;
+  return z;
+}
+let st=ZERO();
+try{st=clean(JSON.parse(localStorage.getItem(KEY)))||st}catch(e){}
+let full=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){if(!full){full=true;toast('Le téléphone refuse d’enregistrer. Exportez votre profil.')}}};
+const by=(a,id)=>a.find(x=>x.id===id)||null;
+const rifle=()=>by(st.rifles,st.ri)||st.rifles[0]||null;
+const ammo=()=>{const r=rifle();return r&&(by(st.ammos,r.ammo)||st.ammos[0])||null};
+const scope=()=>{const r=rifle();return r&&by(st.scopes,r.scope)||st.scopes[0]||null};
+const load=()=>{const r=rifle(),a=ammo();return r&&a?{name:r.name+', '+a.name,v0:a.v0,bc:a.bc,g:a.g,h:r.h,zero:r.zero,max:st.max}:null};
+const ready=()=>!!(load()&&scope());
+const badLoad=()=>!ready();
+/* ═══════════ SOLUTION DE TIR ═══════════ */
+const memo=new Map();
+function cached(l,env,w,sl){
+  const k=JSON.stringify([l.v0,l.bc,l.g,l.h,l.zero,l.max,env,w,sl]);
+  if(!memo.has(k)){if(memo.size>60)memo.clear();memo.set(k,solve(l,env,w,sl))}
+  return memo.get(k);
+}
 const noDir=()=>st.w.from!=null&&st.az==null&&st.w.s>0; // vent connu mais côté inconnu
-function sol(){const l=load(),w={s:noDir()?0:st.w.s,dir:st.w.dir},k=JSON.stringify([l.v0,l.bc,l.g,l.h,l.zero,l.max,st.env,w]);if(memo.k!==k)memo={k,v:solve(l,st.env,w)};return memo.v}
-/* Relevés : stockés en mrad, donc valables si on change de lunette sur la même arme */
-const validRel=l=>l.rel.filter(r=>r.z===l.zero&&r.h===l.h).sort((a,b)=>a.d-b.d);
-function offset(d,sv){
-  const l=load(),p=validRel(l).filter(r=>r.d!==l.zero).map(r=>{const s=sv.at(r.d);return s&&[r.d,r.m-s.el]}).filter(Boolean);
+const sol=()=>cached(load(),st.env,{s:noDir()?0:st.w.s,dir:st.w.dir},st.slope);
+/* Relevés : stockés en mrad avec leurs conditions, propres à un couple arme + munition */
+const myRel=()=>{const r=rifle(),a=ammo();return r&&a?st.rel.filter(x=>x.r===r.id&&x.a===a.id).sort((x,y)=>x.d-y.d):[]};
+const validRel=()=>{const r=rifle();return myRel().filter(x=>x.z===r.zero&&x.h===r.h)};
+function offset(d){
+  const l=load(),p=validRel().filter(r=>r.d!==l.zero).map(r=>{const sv=cached({...l,max:Math.max(l.max,r.d)},{t:r.c.t,a:r.c.a},{s:0,dir:3},r.c.s),s=sv&&sv.at(r.d);return s&&[r.d,r.m-s.el]}).filter(Boolean);
   if(!p.length)return 0;
   p.push([l.zero,0]);p.sort((a,b)=>a[0]-b[0]);
   if(d<=p[0][0])return p[0][1];
@@ -348,7 +443,7 @@ function offset(d,sv){
 }
 function shot(d){
   const sv=sol();if(!sv)return null;const s=sv.at(d);if(!s)return null;
-  const el=s.el+offset(d,sv),k=clickMrad(scope());
+  const el=s.el+offset(d),k=clickMrad(scope());
   return{el,wi:s.wi,nV:Math.round(el/k),nH:Math.round(s.wi/k),mach:s.mach,mach0:sv.mach0};
 }
 /* ═══════════ TOURELLES ═══════════ */
@@ -388,98 +483,7 @@ function turret(id,name,n,pos,neg,ang,sub){
   (function f(now){const k=Math.min(1,Math.max(0,(now-t0)/260)),e=1-(1-k)**3;d.v=from+(n-from)*e;drawDrum(cv,d.v,ds);if(k<1)d.raf=requestAnimationFrame(f)})(t0);
 }
 const V=[['Clics haut','up'],['Clics bas','down']],H=[['Clics droite','right'],['Clics gauche','left']];
-/* ═══════════ ÉCRANS ═══════════ */
-const hr=x=>Math.round(x)||12;
-const DIRS=['','1 h','2 h','3 h (droite)','4 h','5 h','6 h (dos)','7 h','8 h','9 h (gauche)','10 h','11 h','12 h (face)'];
-let rVal=null;
-function badLoad(){const l=load();return !(l.v0>50&&l.v0<1500&&l.bc>.01&&l.bc<1.5&&l.zero>=10&&l.zero<=1000&&l.h>=0&&l.max>=20)}
-function drawDist(full=true){
-  drawWind();
-  const l=load(),s=scope();
-  if(document.activeElement!==$('dist'))$('dist').value=st.d;
-  $('dRange').max=l.max;$('dRange').value=st.d;$('rDist').textContent=st.d;
-  const list=l.max<=500?[25,50,100,150,200,250,300,350,400,450,500]:[25,50,100,200,300,400,500,600,700,800,900,1000,1200,1500];
-  $('dChips').innerHTML=list.filter(d=>d<=l.max).map(d=>`<button data-d="${d}" aria-pressed="${d===st.d}">${d}</button>`).join('');
-  const r=badLoad()?null:shot(st.d),msg=[];
-  $('turV').hidden=$('turH').hidden=!r;
-  if(!r){$('dNote').textContent='Calcul impossible à cette distance. Vérifiez la munition dans Matériel.';return}
-  const drop=r.el*st.d/10,drift=r.wi*st.d/10;
-  turret('turV','Tourelle verticale',r.nV,V[0],V[1],r.el,drop>0?`${fmt(drop,drop<10?1:0)} cm trop bas sans correction`:drop<0?`${fmt(-drop,1)} cm trop haut sans correction`:'');
-  turret('turH','Tourelle latérale',r.nH,H[0],H[1],r.wi,noDir()?'visez la cible pour compter le vent':st.w.s>0?`vent : ${fmt(Math.abs(drift),Math.abs(drift)<10?1:0)} cm de dérive`:'pas de vent indiqué');
-  if(s.travel&&Math.abs(r.el)/unitMrad(s)>s.travel/2)msg.push(`Il faut ${fmt(Math.abs(r.el)/unitMrad(s),0)} ${s.u} et la lunette en offre environ ${fmt(s.travel/2,0)} de chaque côté : la tourelle risque d’arriver en butée. Un rail incliné peut aider.`);
-  if(r.mach0>1.2&&r.mach<1.2)msg.push('À cette distance, la balle approche la vitesse du son : le calcul est moins fiable.');
-  $('dNote').textContent=msg.join(' ');
-  if(full){const ex=validRel(l).find(x=>x.d===st.d);rVal=ex?Math.round(ex.m/clickMrad(s)):r.nV;$('rClicks').value=rVal;$('rSave').textContent=ex?'Modifier ce relevé':'Enregistrer ce relevé'}
-}
-function drawCorr(){
-  const c=st.corr,s=scope(),d=num(c.d),k=clickMrad(s),ok=d>0;
-  const v=(Math.abs(num(c.v))||0)*c.sv,h=(Math.abs(num(c.h))||0)*c.sh;
-  for(const b of $('segV').children)b.setAttribute('aria-pressed',+b.dataset.v===c.sv);
-  for(const b of $('segH').children)b.setAttribute('aria-pressed',+b.dataset.v===c.sh);
-  const aV=ok?-v*10/d:0,aH=ok?-h*10/d:0,nV=Math.round(aV/k),nH=Math.round(aH/k);
-  const far=Math.hypot(v,h),q=far?Math.min(50,14+far*2)/far:0;$('pt').style.transform=`translate(${h*q}px,${-v*q}px)`;
-  const rest=(a,n)=>{const r=Math.abs(a-n*k)*d/10;return ok&&r>=.05?`reste ${fmt(r,1)} cm`:''};
-  turret('corV','Tourelle verticale',nV,V[0],V[1],aV,rest(aV,nV));
-  turret('corH','Tourelle latérale',nH,H[0],H[1],aH,rest(aH,nH));
-  const line=(t,cm,n)=>{const x=Math.abs(cm),a=x*10/d;
-    return `<div><b>${t}</b> ${s.u==='MIL'?`${plain(x)} × 10 ÷ ${plain(d)} = ${fmt(a)} MIL`:`${plain(x)} ÷ (2,91 × ${plain(d/100)}) = ${fmt(a/MOA)} MOA`}<br>÷ ${plain(s.click)} = ${fmt(a/k,1)} → ${pl(Math.abs(n),'clic')}</div>`};
-  $('cCalc').innerHTML=!ok?'Entrez la distance de la cible.':(v||h)?(v?line('Vertical',v,nV):'')+(h?line('Latéral',h,nH):''):`1 clic = ${fmt(k*d/10,k*d/10<1?2:1)} cm à ${plain(d)} m`;
-}
-function drawTable(){
-  const s=scope(),l=load();
-  $('tStep').value=st.tStep;if(document.activeElement!==$('tMax'))$('tMax').value=st.tMax;
-  $('tHead').innerHTML=`<tr><th>Distance</th><th>Vertical<br>clics</th><th>${s.u}</th><th>Latéral<br>clics</th><th>${s.u}</th></tr>`;
-  const rel=validRel(l),ds=new Set([DMIN]);let h='';
-  for(let d=st.tStep;d<=Math.min(st.tMax,l.max);d+=st.tStep)ds.add(d);
-  rel.forEach(r=>{if(r.d<=st.tMax)ds.add(r.d)});if(l.zero<=st.tMax)ds.add(l.zero);
-  const cell=(n,a,b)=>`<td class="c">${n?`<span class="d">${n>0?a:b}</span>`:''}${Math.abs(n)}</td>`;
-  if(!badLoad())[...ds].sort((a,b)=>a-b).forEach(d=>{const r=shot(d);if(!r)return;const m=rel.some(x=>x.d===d);
-    h+=`<tr><td>${d} m${m?' <span class="ok" aria-label="vérifié">✓</span>':d===l.zero?' <span class="mute">zéro</span>':''}</td>${cell(r.nV,'haut','bas')}<td>${fmt(Math.abs(r.el)/unitMrad(s),1)}</td>${cell(r.nH,'dr.','g.')}<td>${fmt(Math.abs(r.wi)/unitMrad(s),1)}</td></tr>`});
-  $('tBody').innerHTML=h||'<tr><td colspan="5">Aucune distance à afficher.</td></tr>';
-  $('tFoot').textContent=(noDir()?'Vent non compté : direction de tir inconnue. ':'')+`Vent ${plain(st.w.s)} km/h ${noDir()?'':'de '+DIRS[hr(st.w.dir)]}, ${plain(st.env.t)} °C, ${plain(st.env.a)} m d’altitude.`+(rel.length?' ✓ = clics vérifiés au stand.':'');
-  $('printHead').innerHTML=`<strong>${esc(l.name)}</strong><br>${esc(s.name)}, clic ${plain(s.click)} ${s.u}, zéro ${plain(l.zero)} m`;
-  const old=l.rel.length-rel.length;
-  $('relList').innerHTML=(l.rel.length?l.rel.slice().sort((a,b)=>a.d-b.d).map(r=>{const n=Math.round(r.m/clickMrad(s)),v=rel.includes(r);
-    return `<div class="rel"><span><strong>${r.d} m</strong> : ${pl(Math.abs(n),'clic')} ${n>0?'haut':n<0?'bas':''}${v?'':` <span class="mute">(ignoré, zéro ${plain(r.z)} m)</span>`}</span><button data-r="${l.rel.indexOf(r)}" aria-label="Supprimer le relevé à ${r.d} m">Suppr.</button></div>`}).join(''):'<span class="mute">Aucun relevé. Enregistrez vos clics réels depuis l’écran Distance.</span>')
-    +(old?'<p class="mute">Les relevés ignorés ont été pris avec un autre zéro ou une autre hauteur de lunette.</p>':'');
-}
-const set=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v};
-function drawMat(){
-  const s=scope(),l=load();
-  set('sName',s.name);for(const b of $('segU').children)b.setAttribute('aria-pressed',b.dataset.v===s.u);
-  $('sClick').innerHTML=CLICKS[s.u].map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');$('sClick').value=s.click;
-  set('sTurn',plain(s.turn));$('sTurn').placeholder='facultatif';set('sTravel',plain(s.travel));
-  $('sTravelLab').textContent=`Course totale en hauteur (${s.u})`;
-  $('sInfo').textContent=`1 clic = ${fmt(clickMrad(s)*10)} cm à 100 m. Vérifiez la valeur gravée sur la tourelle : c’est elle qui compte.`;
-  $('sDel').hidden=st.scopes.length<2;$('lDel').hidden=st.loads.length<2;
-  set('lName',l.name);set('lV0',plain(l.v0));set('lZero',plain(l.zero));set('lBc',plain(l.bc));$('lG').value=l.g;set('lH',plain(l.h));set('lMax',plain(l.max));
-  set('eT',plain(st.env.t));set('eA',plain(st.env.a));
-}
-function drawSelects(){
-  $('selScope').innerHTML=st.scopes.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');$('selScope').value=st.si;
-  $('selLoad').innerHTML=st.loads.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');$('selLoad').value=st.li;
-}
-function draw(full=true){
-  for(const b of document.querySelectorAll('nav button')){const on=b.dataset.t===st.tab;if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');$('t-'+b.dataset.t).hidden=!on}
-  ({dist:drawDist,corr:drawCorr,table:drawTable,mat:drawMat})[st.tab](full);save();
-}
-const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
-const setD=d=>{buzz();st.d=Math.max(DMIN,Math.min(load().max,Math.round(d)));draw()};
-function pickLoad(i){st.li=i;const l=load();st.d=Math.min(st.d,l.max);st.tMax=l.max;st.tStep=l.max<=300?25:l.max<=600?50:100}
-/* ═══════════ ÉVÉNEMENTS ═══════════ */
-document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){document.activeElement.blur();stopAim();st.tab=b.dataset.t;draw();scrollTo(0,0)}};
-$('selScope').onchange=e=>{st.si=+e.target.value;draw()};
-$('selLoad').onchange=e=>{pickLoad(+e.target.value);draw()};
-$('dMinus').onclick=()=>setD(st.d-5);$('dPlus').onclick=()=>setD(st.d+5);
-$('dRange').oninput=e=>setD(+e.target.value);
-$('dChips').onclick=e=>{const b=e.target.closest('button');if(b)setD(+b.dataset.d)};
-$('dist').onfocus=e=>e.target.select();
-$('dist').oninput=e=>{const v=num(e.target.value);if(v>=DMIN&&v<=load().max){st.d=Math.round(v);draw()}};
-$('dist').onchange=e=>{const v=num(e.target.value);e.target.blur();setD(v||st.d)};
-$('wDir').innerHTML=DIRS.map((d,i)=>i?`<option value="${i}">${d}</option>`:'').join('');
-$('wDir').onchange=e=>{st.w.dir=+e.target.value;delete st.w.from;draw(false)};
-$('wSpeed').oninput=e=>{const v=num(e.target.value);st.w.s=v>=0&&v<=150?v:0;delete st.w.api;draw(false)};
-/* ── Vent : météo + boussole ── */
+/* ═══════════ VENT : météo + boussole ═══════════ */
 const ABRI=.75; // vent à ~2 m (hauteur de tir) ≈ 75 % du vent météo mesuré à 10 m, terrain dégagé
 const ROSE=['du nord','du nord-est','d’est','du sud-est','du sud','du sud-ouest','d’ouest','du nord-ouest'],card=a=>ROSE[Math.round(a/45)%8];
 const msg=t=>{$('wMsg').textContent=t||''};
@@ -528,48 +532,332 @@ function drawWind(){
     if(w.from==null)L[0]=`Météo : ${fmt(ap.v,0)} km/h. Côté choisi à la main.`;
     if(mn>60)L.push('À actualiser.');
     L.push(`Compté ${fmt(w.s,0)} km/h à hauteur de tir.`);
-    if(ap.g*ABRI>w.s+3&&!badLoad()){const g=solve(load(),st.env,{s:ap.g*ABRI,dir:w.dir}),x=g&&g.at(st.d);if(x&&known)L.push(`Rafales : ${pl(Math.abs(Math.round(x.wi/clickMrad(scope()))),'clic')}.`)}
+    if(ap.g*ABRI>w.s+3&&!badLoad()){const g=cached(load(),st.env,{s:ap.g*ABRI,dir:w.dir},st.slope),x=g&&g.at(st.d);if(x&&known)L.push(`Rafales : ${pl(Math.abs(Math.round(x.wi/clickMrad(scope()))),'clic')}.`)}
     $('wGet').textContent='Actualiser';
   }else L.push(w.s>0?'Saisi à la main. Le haut du cercle est la cible.':'Cherchez le vent par la météo, ou entrez-le à la main.');
   $('wInfo').textContent=L.join(' ');
 }
-$('wSpeed').onfocus=e=>e.target.select();
+/* ═══════════ ÉCRANS ═══════════ */
+let rVal=null,tT;
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)};
+const set=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v};
+const hr=x=>Math.round(x)||12;
+const DIRS=['','1 h','2 h','3 h (droite)','4 h','5 h','6 h (dos)','7 h','8 h','9 h (gauche)','10 h','11 h','12 h (face)'];
+const signed=(n,a,b)=>n?pl(Math.abs(n),'clic')+' '+(n>0?a:b):'0 clic';
+function drawDist(fresh=true){
+  drawWind();
+  const l=load(),s=scope(),r=shot(st.d),msg=[];
+  set('dist',st.d);$('dRange').max=st.max;$('dRange').value=st.d;$('rDist').textContent=st.d;
+  const list=st.max<=500?[25,50,100,150,200,250,300,350,400,450,500]:[25,50,100,200,300,400,500,600,700,800,900,1000,1200,1500,2000];
+  $('dChips').innerHTML=list.filter(d=>d<=st.max).map(d=>`<button data-d="${d}" aria-pressed="${d===st.d}">${d}</button>`).join('');
+  set('slope',plain(st.slope));$('slNow').textContent=st.slope?` : ${plain(Math.abs(st.slope))}° vers le ${st.slope>0?'haut':'bas'}`:'';
+  $('turV').hidden=$('turH').hidden=$('toLog').hidden=!r;
+  if(!r){$('dNote').textContent='Calcul impossible à cette distance. Vérifiez la munition dans Profil.';return}
+  const drop=r.el*st.d/10,drift=r.wi*st.d/10;
+  turret('turV','Tourelle verticale',r.nV,V[0],V[1],r.el,drop>0?`${fmt(drop,drop<10?1:0)} cm trop bas sans correction`:drop<0?`${fmt(-drop,1)} cm trop haut sans correction`:'');
+  turret('turH','Tourelle latérale',r.nH,H[0],H[1],r.wi,noDir()?'visez la cible pour compter le vent':st.w.s>0?`vent : ${fmt(Math.abs(drift),Math.abs(drift)<10?1:0)} cm de dérive`:'pas de vent indiqué');
+  if(s.travel&&Math.abs(r.el)/unitMrad(s)>s.travel/2)msg.push(`Il faut ${fmt(Math.abs(r.el)/unitMrad(s),0)} ${s.u} et la lunette en offre environ ${fmt(s.travel/2,0)} de chaque côté : la tourelle risque d’arriver en butée. Un rail incliné peut aider.`);
+  if(r.mach0>1.2&&r.mach<1.2)msg.push('À cette distance, la balle approche la vitesse du son : le calcul est moins fiable.');
+  $('dNote').textContent=msg.join(' ');
+  if(fresh){const ex=validRel().find(x=>x.d===st.d);rVal=ex?Math.round(ex.m/clickMrad(s)):r.nV;$('rClicks').value=rVal;$('rSave').textContent=ex?'Modifier ce relevé':'Enregistrer ce relevé'}
+}
+function corrCalc(){const c=st.corr,d=num(c.d),k=clickMrad(scope()),ok=d>0,v=(Math.abs(num(c.v))||0)*c.sv,h=(Math.abs(num(c.h))||0)*c.sh,aV=ok?-v*10/d:0,aH=ok?-h*10/d:0;return{d,k,ok,v,h,aV,aH,nV:Math.round(aV/k),nH:Math.round(aH/k)}}
+function drawCorr(){
+  const c=st.corr,s=scope(),{d,k,ok,v,h,aV,aH,nV,nH}=corrCalc();
+  set('cDist',c.d);set('cV',c.v);set('cH',c.h);
+  for(const b of $('segV').children)b.setAttribute('aria-pressed',+b.dataset.v===c.sv);
+  for(const b of $('segH').children)b.setAttribute('aria-pressed',+b.dataset.v===c.sh);
+  const far=Math.hypot(v,h),q=far?Math.min(50,14+far*2)/far:0;$('pt').style.transform=`translate(${h*q}px,${-v*q}px)`;
+  const rest=(a,n)=>{const r=Math.abs(a-n*k)*d/10;return ok&&r>=.05?`reste ${fmt(r,1)} cm`:''};
+  turret('corV','Tourelle verticale',nV,V[0],V[1],aV,rest(aV,nV));
+  turret('corH','Tourelle latérale',nH,H[0],H[1],aH,rest(aH,nH));
+  const line=(t,cm,n)=>{const x=Math.abs(cm),a=x*10/d;
+    return `<div><b>${t}</b> ${s.u==='MIL'?`${plain(x)} × 10 ÷ ${plain(d)} = ${fmt(a)} MIL`:`${plain(x)} ÷ (2,91 × ${plain(d/100)}) = ${fmt(a/MOA)} MOA`}<br>÷ ${plain(s.click)} = ${fmt(a/k,1)} → ${pl(Math.abs(n),'clic')}</div>`};
+  $('cCalc').innerHTML=!ok?'Entrez la distance de la cible.':(v||h)?(v?line('Vertical',v,nV):'')+(h?line('Latéral',h,nH):''):`1 clic = ${fmt(k*d/10,k*d/10<1?2:1)} cm à ${plain(d)} m`;
+}
+function drawTable(){
+  const s=scope(),l=load();
+  $('tStep').value=st.tStep;set('tMax',st.tMax);
+  $('tHead').innerHTML=`<tr><th>Distance</th><th>Vertical<br>clics</th><th>${s.u}</th><th>Latéral<br>clics</th><th>${s.u}</th></tr>`;
+  const rel=validRel(),all=myRel(),ds=new Set([DMIN]);let h='';
+  for(let d=st.tStep;d<=Math.min(st.tMax,st.max);d+=st.tStep)ds.add(d);
+  rel.forEach(r=>{if(r.d<=st.tMax)ds.add(r.d)});if(l.zero<=st.tMax)ds.add(l.zero);
+  const cell=(n,a,b)=>`<td class="c">${n?`<span class="d">${n>0?a:b}</span>`:''}${Math.abs(n)}</td>`;
+  [...ds].sort((a,b)=>a-b).forEach(d=>{const r=shot(d);if(!r)return;const m=rel.some(x=>x.d===d);
+    h+=`<tr><td>${plain(d)} m${m?' <span class="ok" aria-label="vérifié">✓</span>':d===l.zero?' <span class="mute">zéro</span>':''}</td>${cell(r.nV,'haut','bas')}<td>${fmt(Math.abs(r.el)/unitMrad(s),1)}</td>${cell(r.nH,'dr.','g.')}<td>${fmt(Math.abs(r.wi)/unitMrad(s),1)}</td></tr>`});
+  $('tBody').innerHTML=h||'<tr><td colspan="5">Aucune distance à afficher.</td></tr>';
+  $('tFoot').textContent=condText()+(rel.length?' ✓ = clics vérifiés au stand.':'');
+  $('printHead').innerHTML=`<strong>${esc(l.name)}</strong><br>${esc(s.name)}, clic ${clkName(s)}, zéro ${plain(l.zero)} m`;
+  $('relList').innerHTML=all.length?all.map(r=>{const n=Math.round(r.m/clickMrad(s));
+    return `<div class="rel"><span><strong>${plain(r.d)} m</strong> : ${signed(n,'haut','bas')}${rel.includes(r)?'':` <span class="mute">(ignoré : le zéro ou la hauteur de lunette a changé)</span>`}</span><button data-r="${st.rel.indexOf(r)}" aria-label="Supprimer le relevé à ${plain(r.d)} m">Suppr.</button></div>`}).join(''):'<span class="mute">Aucun relevé pour cette arme et cette munition. Enregistrez vos clics réels depuis l’écran Distance.</span>';
+}
+const condText=()=>(st.w.s>0?(noDir()?'Vent non compté (direction de tir inconnue)':`Vent ${plain(st.w.s)} km/h de ${DIRS[hr(st.w.dir)]}`):'Sans vent')+`, ${plain(st.env.t)} °C, ${plain(st.env.a)} m d’altitude`+(st.slope?`, pente ${plain(st.slope)}°`:'')+'.';
+/* ── Carnet ── */
+const gMoa=x=>x.group&&x.group*10/x.d/MOA;
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+function stats(){const L=st.log,g=L.filter(x=>x.group&&x.shots>=3).map(gMoa);return{n:L.length,days:new Set(L.map(x=>x.date)).size,shots:L.reduce((a,x)=>a+(x.shots||0),0),best:g.length?Math.min(...g):null,far:L.reduce((a,x)=>Math.max(a,x.d),0),rel:st.rel.length}}
+const TRO=[['one','Premier carton','1 série',s=>s.n,1],['days','Habitué','5 séances',s=>s.days,5],['s100','Cent coups','100 coups',s=>s.shots,100],['s1000','Mille coups','1 000 coups',s=>s.shots,1000],
+  ['rel','Métronome','3 relevés',s=>s.rel,3],['moa2','Serré','Moins de 2 MOA',s=>s.best&&s.best<=2?1:0,1],['moa1','Chirurgien','Moins de 1 MOA',s=>s.best&&s.best<=1?1:0,1],['d300','Longue vue','Série à 300 m',s=>s.far,300],['d500','Horizon','Série à 500 m',s=>s.far,500]];
+function checkTro(){const s=stats(),won=TRO.filter(t=>!st.tro.includes(t[0])&&t[3](s)>=t[4]);won.forEach(t=>st.tro.push(t[0]));save();return won}
+const frDate=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+function drawLog(){
+  const s=stats();
+  $('lgStats').innerHTML=`<div><b>${s.days}</b><span>${s.days>1?'séances':'séance'}</span></div><div><b>${s.shots.toLocaleString('fr-FR')}</b><span>${s.shots>1?'coups tirés':'coup tiré'}</span></div><div><b>${s.best?fmt(s.best,1):'–'}</b><span>MOA, meilleur groupement</span></div>`;
+  $('lgList').innerHTML=st.log.length?st.log.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id)).map(x=>`<div class="card se"><div><span class="d">${plain(x.d)} m</span><div class="mute">${frDate(x.date)}</div></div><button class="lnk" data-id="${x.id}">Modifier</button>
+    <p>${[x.shots&&pl(x.shots,'coup'),x.group&&`groupement ${plain(x.group)} cm (${fmt(gMoa(x),1)} MOA)`,x.clics&&esc(x.clics)].filter(Boolean).join(', ')||'Série sans détail'}</p><p class="mute">${esc([x.rifle,x.ammo].filter(Boolean).join(', '))}${x.cond?'<br>'+esc(x.cond):''}</p>${x.note?`<p>${esc(x.note)}</p>`:''}</div>`).join(''):'<div class="card empty"><strong>Votre carnet est vide.</strong><p class="mute">Notez une série après chaque carton : vous verrez vos groupements se resserrer et vous gagnerez des trophées.</p></div>';
+  $('lgTro').innerHTML=TRO.map(t=>{const ok=st.tro.includes(t[0]),v=t[3](s),c=ok?'#F5B800':'none',k=ok?'#1B1600':'currentColor';
+    return `<div class="${ok?'':'no'}"><svg viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="${k}" stroke-width="2"><path d="M20 34l-6 22 10-5 6 7 6-7 10 5-6-22" fill="${c}" ${ok?'':'stroke-opacity=".35"'}/><circle cx="30" cy="23" r="20" fill="${ok?'#F5B800':'var(--surface)'}" ${ok?'':'stroke-opacity=".45" stroke-dasharray="4 4"'}/><circle cx="30" cy="23" r="12" ${ok?'':'stroke-opacity=".35"'}/><circle cx="30" cy="23" r="4" fill="${ok?k:'none'}" ${ok?'':'stroke-opacity=".35"'}/></svg><b>${t[1]}</b>${ok?'Gagné':t[2]+(t[4]>1&&t[4]<300||t[4]===1000?`<br>${Math.min(v,t[4])}/${t[4]}`:'')}</div>`}).join('');
+}
+/* ── Profil ── */
+function drawProf(){
+  $('pName').textContent=st.name||'Mon profil';
+  const row=(k,x,sub,on)=>`<div class="it"><button class="go" data-k="${k}" data-id="${x.id}" aria-label="Modifier ${esc(x.name)}"><b>${esc(x.name)}</b><span>${sub}</span></button>${on==null?'':`<button class="use" data-use="${k}" data-id="${x.id}" aria-pressed="${on}">${on?'Choisie':'Choisir'}</button>`}</div>`;
+  const R=rifle(),A=ammo(),add=(k,t)=>`<button class="add" data-k="${k}">+ ${t}</button>`;
+  $('pRifles').innerHTML=st.rifles.map(r=>{const s=by(st.scopes,r.scope)||st.scopes[0];return row('rifle',r,`${r.cal?esc(r.cal)+', ':''}zéro ${plain(r.zero)} m<br>${s?esc(s.name):'sans lunette'}`,r===R)}).join('')+add('rifle','Ajouter une arme');
+  $('pScopes').innerHTML=st.scopes.map(s=>row('scope',s,`clic ${clkName(s)}`,R?s===scope():null)).join('')+add('scope','Ajouter une lunette');
+  $('pAmmos').innerHTML=st.ammos.map(a=>row('ammo',a,`${plain(a.v0)} m/s, BC ${plain(a.bc)} ${a.g}`,R?a===A:null)).join('')+add('ammo','Ajouter une munition');
+  set('eT',plain(st.env.t));set('eA',plain(st.env.a));set('eMax',plain(st.max));
+}
+/* ═══════════ FICHES (arme, lunette, munition, série) ═══════════ */
+const req='À remplir.';
+const FORMS={
+  name:{t:['Votre profil','Votre profil'],f:[{k:'name',l:'Votre prénom ou surnom',req:1,max:30,ac:'given-name'}]},
+  scope:{t:['Nouvelle lunette','Ma lunette'],f:[
+    {k:'name',l:'Nom de la lunette',ph:'Marque et modèle',req:1},
+    {k:'clk',l:'Valeur d’un clic',sel:()=>CLK,req:1,hint:'C’est gravé sur la tourelle : « 1 click = 1/4 MOA » ou « 0.1 MRAD ».'},
+    {k:'turn',l:'Clics dans un tour complet',n:[4,1000],int:1,ph:'Facultatif',hint:'Pour afficher « 1 tour + 12 clics ».'},
+    {k:'travel',l:'Course totale en hauteur (MOA ou MIL)',n:[1,500],ph:'Facultatif',hint:'Pour vous prévenir avant la butée.'}]},
+  rifle:{t:['Nouvelle arme','Mon arme'],f:[
+    {k:'name',l:'Nom de l’arme',ph:'Comme vous l’appelez',req:1},
+    {k:'cal',l:'Calibre',ph:'Facultatif'},
+    {k:'scope',l:'Lunette montée dessus',sel:()=>st.scopes.map(s=>[s.id,s.name]),hideEmpty:1},
+    {k:'zero',l:'Réglée (zéro) à quelle distance ? (m)',n:[10,1000],req:1,hint:'La distance où vous touchez au centre avec les tourelles à zéro.'},
+    {k:'h',l:'Hauteur de la lunette (cm)',n:[0,20],req:1,hint:'Du centre du canon au centre de la lunette, à la règle.'}]},
+  ammo:{t:['Nouvelle munition','Ma munition'],f:[
+    {k:'name',l:'Nom de la munition',ph:'Marque, calibre, poids',req:1},
+    {k:'v0',l:'Vitesse à la bouche',n:[50,5000],req:1,unit:[['ms','m/s'],['fps','fps']],hint:'Sur la boîte : « V0 » ou « Muzzle velocity ».'},
+    {k:'bc',l:'Coefficient balistique (BC)',n:[.01,1.5],req:1,unit:[['G1','G1'],['G7','G7']],hint:'Sur le site du fabricant. Sans précision, c’est du G1.'}]},
+  log:{t:['Nouvelle série','Ma série'],f:[
+    {k:'date',l:'Date',type:'date',req:1},{k:'d',l:'Distance (m)',n:[1,3000],req:1},
+    {k:'shots',l:'Nombre de coups',n:[1,9999],int:1,ph:'Facultatif'},
+    {k:'group',l:'Groupement (cm)',n:[.01,500],ph:'Facultatif',hint:'Écart entre les deux impacts les plus éloignés, de centre à centre.'},
+    {k:'note',l:'Note',area:1,ph:'Facultatif'}]}
+};
+function buildForm(box,kind,val,label,onOk,onDel){
+  const F=FORMS[kind].f,key=k=>'f_'+k;
+  box.innerHTML='<form novalidate>'+F.filter(f=>!(f.hideEmpty&&!f.sel().length)).map(f=>{
+    const v=val[f.k]==null?'':esc(plain(val[f.k])),im=f.n?(f.int?'numeric':'decimal'):'text',a=`id="${key(f.k)}" aria-describedby="e_${f.k}"`;
+    const sel=(id,o,c)=>`<select ${id}>${o.map(x=>`<option value="${esc(x[0])}"${x[0]===c?' selected':''}>${esc(x[1])}</option>`).join('')}</select>`;
+    let h=f.sel?sel(a,(f.req?[['','Choisir…']]:[]).concat(f.sel()),val[f.k]):f.area?`<textarea ${a} rows="3" maxlength="500" placeholder="${f.ph}">${esc(val[f.k]||'')}</textarea>`
+      :`<input ${a} type="${f.type||'text'}" inputmode="${im}" maxlength="${f.max||40}" placeholder="${f.ph||''}" value="${f.type||!f.n?esc(val[f.k]??''):v}" autocomplete="${f.ac||'off'}">`;
+    if(f.unit)h=`<span class="two">${h}${sel(`id="${key(f.k)}_u" aria-label="Unité"`,f.unit,val[f.k+'_u'])}</span>`;
+    return `<label class="f">${f.l}${h}${f.hint?`<small>${f.hint}</small>`:''}</label><p class="err" id="e_${f.k}"></p>`}).join('')
+    +`<button class="btn main">${label}</button></form>`+(onDel?'<button class="btn del" style="margin-top:10px">Supprimer</button>':'');
+  box.querySelector('form').onsubmit=e=>{
+    e.preventDefault();const o={};let bad=null;
+    for(const f of F){const el=box.querySelector('#'+key(f.k));if(!el)continue;
+      let v=el.value.trim(),er='';
+      if(!v){if(f.req)er=req;v=f.n?null:''}
+      else if(f.n){v=num(v);if(f.int)v=Math.round(v);const[a,b]=f.n;if(!(v>=a&&v<=b))er=`Entrez un nombre entre ${plain(a)} et ${plain(b)}.`}
+      if(f.unit)o[f.k+'_u']=box.querySelector('#'+key(f.k)+'_u').value;
+      if(f.k==='v0'&&!er){if(o.v0_u==='fps')v=Math.round(v*.3048*10)/10;if(v<50||v>1500)er='Vitesse improbable. Vérifiez l’unité, m/s ou fps.'}
+      box.querySelector('#e_'+f.k).textContent=er;el.closest('label').classList.toggle('bad',!!er);el.setAttribute('aria-invalid',!!er);
+      if(er&&!bad)bad=el;o[f.k]=v}
+    if(bad){bad.focus();return}
+    document.activeElement.blur();onOk(o)};
+  if(onDel)box.querySelector('.del').onclick=onDel;
+}
+/* Valeurs d'une fiche ↔ données enregistrées */
+const toForm=(k,x)=>k==='scope'?{...x,clk:x.u+'|'+x.click}:k==='ammo'?{...x,v0_u:'ms',bc_u:x.g}:x;
+function store(k,o,id){
+  if(k==='scope'){const[u,c]=o.clk.split('|');o={name:o.name,u,click:+c,turn:o.turn,travel:o.travel}}
+  if(k==='ammo')o={name:o.name,v0:o.v0,bc:o.bc,g:o.bc_u};
+  const a=st[k+'s'];
+  if(id)Object.assign(by(a,id),o);
+  else{o.id=uid();if(k==='rifle'){o.ammo=ammo()?ammo().id:'';o.scope=o.scope||(st.scopes[0]||{}).id||'';st.ri=o.id}a.push(o);
+    const r=rifle();if(r&&k==='ammo')r.ammo=o.id;if(r&&k==='scope'&&!by(st.scopes,r.scope))r.scope=o.id}
+  return o;
+}
+function sheet(title){$('shTitle').textContent=title;if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0}
+const shut=()=>$('sheet').close();
+function edit(k,id){
+  const x=id?by(st[k+'s'],id):null;
+  buildForm($('shBody'),k,x?toForm(k,x):k==='rifle'?{scope:(scope()||{}).id}:{},'Enregistrer',o=>{store(k,o,id);shut();toast(x?'Modifié':'Ajouté');draw()},
+    x&&(()=>{if(!confirm('Supprimer « '+x.name+' »'+(k==='scope'?' ?':' et ses relevés ?')))return;
+      st[k+'s']=st[k+'s'].filter(y=>y!==x);if(k!=='scope')st.rel=st.rel.filter(r=>r[k==='rifle'?'r':'a']!==id);shut();draw()}));
+  sheet(FORMS[k].t[x?1:0]);
+}
+function editName(){buildForm($('shBody'),'name',{name:st.name},'Enregistrer',o=>{st.name=o.name;shut();draw()});sheet('Votre profil')}
+let lastGroup=null;
+function editLog(id,pre){
+  const x=id?by(st.log,id):null;
+  buildForm($('shBody'),'log',x||{date:today(),d:st.d,...(lastGroup||{}),...pre},x?'Enregistrer':'Ajouter au carnet',o=>{
+    if(x)Object.assign(x,o);else{
+      const r=ready()&&pre&&pre.auto&&o.d===st.d?shot(st.d):null;
+      st.log.push({id:uid(),...o,rifle:(rifle()||{}).name||'',ammo:(ammo()||{}).name||'',scope:(scope()||{}).name||'',clics:r?[r.nV&&signed(r.nV,'haut','bas'),r.nH&&signed(r.nH,'droite','gauche')].filter(Boolean).join(' et ')||'0 clic':'',cond:condText()});lastGroup=null}
+    shut();const w=checkTro();toast(w.length?'Trophée gagné : '+w.map(t=>t[1]).join(', '):x?'Modifié':'Série notée');draw()},
+    x&&(()=>{if(confirm('Supprimer cette série ?')){st.log=st.log.filter(y=>y!==x);shut();draw()}}));
+  sheet(FORMS.log.t[x?1:0]);
+}
+/* ═══════════ CRÉATION DU PROFIL ═══════════ */
+const STEPS=['name','scope','rifle','ammo'];
+const stepNow=()=>!st.name?0:!st.scopes.length?1:!st.rifles.length?2:!st.ammos.length?3:4;
+let shown=-1;
+function drawStart(){
+  const i=stepNow();
+  $('stTitle').textContent=['Bienvenue au pas de tir',`Bonjour ${st.name}, votre lunette`,'Votre arme','Votre munition'][i];
+  $('stText').textContent=['Créez votre profil. Ensuite, une distance donne vos clics.','Regardez la tourelle : la valeur du clic est écrite dessus.','Donnez-lui un nom et son réglage actuel.','Dernière étape. Ces chiffres servent à calculer la chute de la balle.'][i];
+  $('stSteps').innerHTML=['Vous','Lunette','Arme','Munition'].map((t,j)=>`<li class="${j===i?'on':j<i?'ok':''}"${j===i?' aria-current="step"':''}>${t}</li>`).join('');
+  $('stSkip').hidden=i===0;$('stImport').hidden=i>0;
+  if(shown===i)return;shown=i;const k=STEPS[i];
+  buildForm($('stForm'),k,k==='rifle'?{scope:st.scopes[0].id}:{},i===3?'C’est parti':'Continuer',o=>{
+    if(k==='name')st.name=o.name;else store(k,o);
+    if(stepNow()===4){st.tab='dist';toast('Profil prêt, bon tir '+st.name)}draw();scrollTo(0,0)});
+}
+/* ═══════════ AFFICHAGE ═══════════ */
+function drawHead(){
+  const r=rifle(),a=ammo(),s=scope(),o=(l,c,t)=>l.map(x=>`<option value="${x.id}"${x===c?' selected':''}>${esc(x.name)}</option>`).join('')+`<option value="+">+ ${t}</option>`;
+  $('hd').hidden=!r;if(!r)return;
+  $('selRifle').innerHTML=o(st.rifles,r,'Ajouter une arme');
+  $('selAmmo').innerHTML=(a?'':'<option value="">Aucune</option>')+o(st.ammos,a,'Ajouter une munition');
+  $('hdScope').textContent=s?`${s.name}, clic ${clkName(s)}`:'Aucune lunette';
+}
+function draw(fresh=true){
+  const start=!st.skip&&stepNow()<4,t=st.tab,need=t==='corr'?!scope():(t==='dist'||t==='table')&&!ready();
+  for(const b of $('nav').querySelectorAll('button')){if(b.dataset.t===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
+  for(const id of ['dist','corr','table','log','prof'])$('t-'+id).hidden=start||need||id!==t;
+  $('t-start').hidden=!start;$('t-empty').hidden=start||!need;$('nav').hidden=start;
+  if(start){$('hd').hidden=true;drawStart();save();return}
+  if(shown>=0){$('stForm').innerHTML='';shown=-1}
+  drawHead();
+  if(need){const k=!st.scopes.length?'scope':!st.rifles.length?'rifle':'ammo';
+    $('emTitle').textContent={scope:'Il manque votre lunette',rifle:'Il manque votre arme',ammo:'Il manque votre munition'}[k];
+    $('emText').textContent={scope:'La valeur d’un clic est nécessaire pour compter les clics.',rifle:'Son zéro et la hauteur de la lunette servent au calcul.',ammo:'Sa vitesse et son coefficient servent à calculer la chute.'}[k];
+    $('emBtn').textContent={scope:'Ajouter une lunette',rifle:'Ajouter une arme',ammo:'Ajouter une munition'}[k];$('emBtn').onclick=()=>edit(k);
+  }else ({dist:drawDist,corr:drawCorr,table:drawTable,log:drawLog,prof:drawProf})[t](fresh);
+  save();
+}
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+const setD=d=>{buzz();st.d=Math.max(DMIN,Math.min(st.max,Math.round(d)));st.corr.d=String(st.d);draw()};
+/* ═══════════ ÉVÉNEMENTS ═══════════ */
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){document.activeElement.blur();stopAim();stopTilt();st.tab=b.dataset.t;draw();scrollTo(0,0)}};
+$('selRifle').onchange=e=>{if(e.target.value==='+'){drawHead();edit('rifle')}else{st.ri=e.target.value;draw()}};
+$('selAmmo').onchange=e=>{const v=e.target.value;if(v==='+'){drawHead();edit('ammo')}else if(v){rifle().ammo=v;draw()}};
+$('stSkip').onclick=()=>{st.skip=true;st.tab='prof';draw();scrollTo(0,0)};
+$('stImport').onclick=$('bkIn').onclick=()=>$('bkFile').click();
+$('shClose').onclick=shut;$('sheet').onclick=e=>{if(e.target===$('sheet'))shut()};
+$('pEdit').onclick=editName;
+$('t-prof').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{k,id,use}=b.dataset;
+  if(k)edit(k,id);else if(use){const r=rifle();if(use==='rifle')st.ri=id;else r[use]=id;draw()}});
+$('dMinus').onclick=()=>setD(st.d-5);$('dPlus').onclick=()=>setD(st.d+5);
+$('dRange').oninput=e=>setD(+e.target.value);
+$('dChips').onclick=e=>{const b=e.target.closest('button');if(b)setD(+b.dataset.d)};
+$('dist').oninput=e=>{const v=num(e.target.value);if(v>=DMIN&&v<=st.max)setD(v)};
+$('dist').onchange=e=>{const v=num(e.target.value);e.target.blur();setD(v||st.d)};
+$('wDir').innerHTML=DIRS.map((d,i)=>i?`<option value="${i}">${d}</option>`:'').join('');
+$('wDir').onchange=e=>{st.w.dir=+e.target.value;delete st.w.from;draw(false)};
+$('wSpeed').oninput=e=>{const v=num(e.target.value);st.w.s=v>=0&&v<=150?v:0;delete st.w.api;draw(false)};
+/* Pente */
+const setS=v=>{st.slope=Math.max(-60,Math.min(60,Math.round(v)||0));draw()};
+$('slMinus').onclick=()=>setS(st.slope-1);$('slPlus').onclick=()=>setS(st.slope+1);$('slZero').onclick=()=>{$('slMsg').textContent='';setS(0)};
+$('slope').onchange=e=>{const v=num(e.target.value);e.target.blur();setS(Number.isFinite(v)?v:st.slope)};
+let tilt=null;
+function onTilt(e){if(e.beta==null)return;tilt.ok=true;const v=Math.round(e.beta);if(Math.abs(v)<=60&&v!==st.slope)setS(v)}
+function stopTilt(){if(!tilt)return;removeEventListener('deviceorientation',onTilt);clearTimeout(tilt.to);tilt=null;$('slGet').textContent='Mesurer';$('slGet').classList.remove('main')}
+$('slGet').onclick=async()=>{
+  if(tilt){stopTilt();$('slMsg').textContent='';return}
+  const no='Capteur indisponible. Entrez la pente en degrés.',D=window.DeviceOrientationEvent;
+  if(!D){$('slMsg').textContent=no;return}
+  if(D.requestPermission){try{if(await D.requestPermission()!=='granted')throw 0}catch(e){$('slMsg').textContent='Capteur refusé. Entrez la pente en degrés.';return}}
+  tilt={ok:false};addEventListener('deviceorientation',onTilt);tilt.to=setTimeout(()=>{if(tilt&&!tilt.ok){stopTilt();$('slMsg').textContent=no}},3000);
+  $('slGet').textContent='Valider';$('slGet').classList.add('main');$('slMsg').textContent='Écran vers le ciel, pointez le haut du téléphone vers la cible comme une flèche, puis « Valider ».';
+};
+/* Relevés */
 const rStep=k=>{const v=num($('rClicks').value);rVal=(Number.isFinite(v)?Math.round(v):0)+k;$('rClicks').value=rVal};
 $('rMinus').onclick=()=>rStep(-1);$('rPlus').onclick=()=>rStep(1);
-$('rSave').onclick=()=>{const v=num($('rClicks').value),l=load();if(!Number.isFinite(v))return;
-  if(st.d===l.zero){$('rSave').textContent='C’est votre distance de zéro : toujours 0 clic';return}
-  l.rel=l.rel.filter(r=>r.d!==st.d);l.rel.push({d:st.d,m:Math.round(v)*clickMrad(scope()),z:l.zero,h:l.h});draw();$('rSave').textContent='Relevé enregistré ✓'};
-$('cDist').value=st.corr.d;$('cV').value=st.corr.v;$('cH').value=st.corr.h;
-[['cDist','d'],['cV','v'],['cH','h']].forEach(([i,k])=>$(i).oninput=e=>{st.corr[k]=e.target.value;draw()});
-['cDist','cV','cH'].forEach(i=>{$(i).onfocus=e=>e.target.select();$(i).onkeydown=e=>{if(e.key==='Enter')e.target.blur()}});
-$('cReset').onclick=()=>{st.corr.v=st.corr.h='';$('cV').value=$('cH').value='';draw()};
+$('rSave').onclick=()=>{const v=num($('rClicks').value),r=rifle(),a=ammo();if(!Number.isFinite(v))return;
+  if(st.d===r.zero&&!st.slope){toast('C’est votre distance de zéro : toujours 0 clic');return}
+  st.rel=st.rel.filter(x=>!(x.r===r.id&&x.a===a.id&&x.d===st.d));st.rel.push({r:r.id,a:a.id,d:st.d,m:Math.round(v)*clickMrad(scope()),z:r.zero,h:r.h,c:{...st.env,s:st.slope}});
+  const w=checkTro();toast(w.length?'Trophée gagné : '+w[0][1]:'Relevé enregistré');draw()};
+$('toLog').onclick=()=>editLog(null,{auto:1});$('lgAdd').onclick=()=>editLog(null,{});
+$('lgList').onclick=e=>{const b=e.target.closest('button');if(b)editLog(b.dataset.id)};
+/* Corriger */
+[['cDist','d'],['cV','v'],['cH','h']].forEach(([i,k])=>{$(i).oninput=e=>{st.corr[k]=e.target.value;draw()}});
+['cDist','cV','cH','dist','wSpeed','rClicks','slope'].forEach(i=>$(i).addEventListener('focus',e=>e.target.select()));
+['cDist','cV','cH','wSpeed','tMax','rClicks','phCm'].forEach(i=>$(i).addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()}));
+$('cReset').onclick=()=>{st.corr.v=st.corr.h='';draw()};
 $('segV').onclick=e=>{if(e.target.dataset.v){st.corr.sv=+e.target.dataset.v;draw()}};
 $('segH').onclick=e=>{if(e.target.dataset.v){st.corr.sh=+e.target.dataset.v;draw()}};
+/* Table */
 $('tStep').onchange=e=>{st.tStep=+e.target.value;draw()};
-$('tMax').oninput=e=>{const v=num(e.target.value);if(v>=10){st.tMax=v;draw()}};
+$('tMax').oninput=e=>{const v=num(e.target.value);if(v>=25&&v<=2000){st.tMax=Math.round(v);draw()}};
+$('tMax').onblur=()=>setTimeout(()=>{if(st.tab==='table')draw()});
 $('print').onclick=()=>print();
-$('relList').onclick=e=>{const b=e.target.closest('button');if(b){load().rel.splice(+b.dataset.r,1);draw()}};
-$('sName').oninput=e=>{scope().name=e.target.value||'Lunette';drawSelects();save()};
-$('segU').onclick=e=>{const u=e.target.dataset.v,s=scope();if(u&&u!==s.u){s.u=u;s.click=CLICKS[u][0][0];s.turn=s.travel=null;draw()}};
-$('sClick').onchange=e=>{scope().click=+e.target.value;draw()};
-$('sTurn').oninput=e=>{const v=num(e.target.value);scope().turn=v>0?Math.round(v):null;save()};
-$('sTravel').oninput=e=>{const v=num(e.target.value);scope().travel=v>0?v:null;save()};
-$('sDel').onclick=()=>{if(confirm('Supprimer « '+scope().name+' » ?')){st.scopes.splice(st.si,1);st.si=0;drawSelects();draw()}};
-$('lDel').onclick=()=>{if(confirm('Supprimer « '+load().name+' » et ses relevés ?')){st.loads.splice(st.li,1);pickLoad(0);drawSelects();draw()}};
-$('lName').oninput=e=>{load().name=e.target.value||'Munition';drawSelects();save()};
-[['lV0','v0'],['lZero','zero'],['lBc','bc'],['lH','h'],['lMax','max']].forEach(([i,k])=>$(i).onchange=e=>{
-  const v=num(e.target.value),l=load(),old=l[k],lim={v0:[50,1500],zero:[10,1000],bc:[.01,1.5],h:[0,20],max:[50,2000]}[k];e.target.blur();
-  if(v>=lim[0]&&v<=lim[1])l[k]=k==='max'||k==='zero'?Math.round(v):v;else l[k]=old;
-  if(k==='max'){st.d=Math.min(st.d,l.max);st.tMax=l.max}draw()});
-$('lG').onchange=e=>{load().g=e.target.value;draw()};
-$('eT').onchange=e=>{const v=num(e.target.value);e.target.blur();if(v>=-40&&v<=55)st.env.t=v;draw()};
-$('eA').onchange=e=>{const v=num(e.target.value);e.target.blur();if(v>=-100&&v<=4500)st.env.a=v;draw()};
-const opts=a=>'<option value="">Choisir…</option>'+a.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');
-$('sAdd').innerHTML=opts(SCOPES);$('lAdd').innerHTML=opts(LOADS);
-$('sAdd').onchange=e=>{if(e.target.value==='')return;st.scopes.push(clone(SCOPES[+e.target.value]));st.si=st.scopes.length-1;e.target.value='';drawSelects();draw();scrollTo(0,0)};
-$('lAdd').onchange=e=>{if(e.target.value==='')return;st.loads.push(clone(LOADS[+e.target.value]));pickLoad(st.loads.length-1);e.target.value='';drawSelects();draw();scrollTo(0,0)};
-addEventListener('resize',()=>draw(false));
-drawSelects();draw();
+$('relList').onclick=e=>{const b=e.target.closest('button');if(b){st.rel.splice(+b.dataset.r,1);draw()}};
+/* Conditions */
+[['eT',-40,55,v=>st.env.t=v],['eA',-100,4500,v=>st.env.a=v],['eMax',50,2000,v=>{st.max=st.tMax=Math.round(v);st.d=Math.min(st.d,st.max)}]].forEach(([i,a,b,f])=>$(i).onchange=e=>{const v=num(e.target.value);e.target.blur();if(v>=a&&v<=b)f(v);else toast(`Entre ${a} et ${b}`);draw()});
+/* Sauvegarde */
+$('bkOut').onclick=async()=>{
+  const name=`clics-tir-${today()}.json`,f=new File([JSON.stringify(st,null,1)],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Sauvegarde téléchargée')};
+$('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  let o=null;try{o=clean(JSON.parse(await f.text()))}catch(x){}
+  if(!o){toast('Ce fichier n’est pas une sauvegarde Clics Tir');return}
+  if((st.name||st.rifles.length)&&!confirm(`Remplacer votre profil actuel par celui de ${o.name||'ce fichier'} ?`))return;
+  st=o;st.tab='prof';shown=-1;draw();toast('Profil importé')};
+/* ═══════════ PHOTO DE LA CIBLE ═══════════ */
+const P={img:null,pts:[],w:0,h:0,drag:null};
+$('phOpen').onclick=()=>$('phFile').click();
+$('phFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k;c.height=im.naturalHeight*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    P.img=c;P.pts=[];$('phCm').value=st.phCm;$('ph').showModal();drawPh()};
+  im.onerror=()=>{URL.revokeObjectURL(u);toast('Photo illisible')};im.src=u};
+const phLen=()=>num($('phCm').value);
+function drawPh(){
+  const cv=$('phCv'),n=P.pts.length,r=Math.min(3,devicePixelRatio||1),w=$('phWrap').clientWidth;
+  P.w=w;P.h=w*P.img.height/P.img.width;cv.style.height=P.h+'px';cv.width=w*r;cv.height=P.h*r;
+  const g=cv.getContext('2d');g.scale(r,r);g.drawImage(P.img,0,0,w,P.h);marks(g,1);
+  const ok=phLen()>0;
+  $('phHelp').textContent=!ok?'Entrez une longueur connue sur la cible, par exemple la largeur du noir.':n<2?`Touchez ${n?'l’autre bout':'un bout'} de cette longueur. Glissez pour ajuster.`:n===2?'Touchez maintenant le centre de la cible.':n===3?'Touchez chaque impact.':`${pl(n-3,'impact')}. Continuez, ou appuyez sur « Calculer ».`;
+  $('phUndo').disabled=!n;$('phDone').disabled=n<4||!ok;$('phUndo').style.opacity=n?1:.45;$('phDone').style.opacity=n<4||!ok?.45:1;
+}
+function marks(g,z){
+  const p=P.pts.concat(P.drag?[P.drag]:[]);g.lineWidth=2.5/z;
+  const X=(a,s,c)=>{g.strokeStyle='#10161C';g.lineWidth=5/z;s(a);g.strokeStyle=c;g.lineWidth=2.5/z;s(a)};
+  const cross=a=>{const q=9/z;g.beginPath();g.moveTo(a.x-q,a.y);g.lineTo(a.x+q,a.y);g.moveTo(a.x,a.y-q);g.lineTo(a.x,a.y+q);g.stroke()},ring=a=>{g.beginPath();g.arc(a.x,a.y,8/z,0,7);g.stroke()};
+  if(p.length>1)X(p,()=>{g.beginPath();g.moveTo(p[0].x,p[0].y);g.lineTo(p[1].x,p[1].y);g.stroke()},'#6FD3FF');
+  p.forEach((a,i)=>i<2?X(a,cross,'#6FD3FF'):i===2?X(a,b=>{cross(b);ring(b)},'#FFFFFF'):X(a,ring,'#F5B800'));
+}
+function phZoom(){
+  const z=$('phZoom');z.hidden=!P.drag;if(!P.drag)return;const g=z.getContext('2d'),k=3,{x,y}=P.drag;
+  z.classList.toggle('r',x<P.w/2&&y<170);g.setTransform(1,0,0,1,0,0);g.fillStyle='#0E141A';g.fillRect(0,0,240,240);
+  g.setTransform(2*k,0,0,2*k,120-x*2*k,120-y*2*k);g.drawImage(P.img,0,0,P.w,P.h);
+  g.setTransform(1,0,0,1,0,0);g.strokeStyle='#F5B800';g.lineWidth=2;g.beginPath();g.moveTo(120,90);g.lineTo(120,150);g.moveTo(90,120);g.lineTo(150,120);g.stroke();
+}
+const phAt=e=>{const b=$('phCv').getBoundingClientRect();return{x:Math.max(0,Math.min(P.w,e.clientX-b.left)),y:Math.max(0,Math.min(P.h,e.clientY-b.top))}};
+$('phCv').onpointerdown=e=>{if(!(phLen()>0)){$('phCm').focus();return}e.preventDefault();document.activeElement.blur();$('phCv').setPointerCapture(e.pointerId);P.drag=phAt(e);drawPh();phZoom()};
+$('phCv').onpointermove=e=>{if(P.drag){P.drag=phAt(e);drawPh();phZoom()}};
+$('phCv').onpointerup=()=>{if(!P.drag)return;const a=P.pts[0];
+  if(P.pts.length===1&&Math.hypot(P.drag.x-a.x,P.drag.y-a.y)<12)toast('Les deux bouts sont trop proches');else P.pts.push(P.drag);
+  P.drag=null;buzz();drawPh();phZoom()};
+$('phCv').onpointercancel=()=>{P.drag=null;drawPh();phZoom()};
+$('phCm').oninput=()=>{st.phCm=$('phCm').value;save();drawPh()};
+$('phUndo').onclick=()=>{P.pts.pop();drawPh()};$('phClose').onclick=()=>$('ph').close();
+function phResult(pts,cm){
+  const k=cm/Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y),c=pts[2],I=pts.slice(3),m=f=>I.reduce((a,p)=>a+f(p),0)/I.length;let g=0;
+  for(const a of I)for(const b of I)g=Math.max(g,Math.hypot(a.x-b.x,a.y-b.y)*k);
+  return{v:-(m(p=>p.y)-c.y)*k,h:(m(p=>p.x)-c.x)*k,g,n:I.length};
+}
+$('phDone').onclick=()=>{
+  const r=phResult(P.pts,phLen()),t=x=>plain(Math.round(Math.abs(x)*10)/10);
+  Object.assign(st.corr,{v:t(r.v),h:t(r.h),sv:r.v<0?-1:1,sh:r.h<0?-1:1});
+  lastGroup={shots:r.n,...(r.n>1&&r.g>=.1?{group:Math.round(r.g*10)/10}:{})};
+  $('ph').close();draw();toast(r.n>1?`${r.n} impacts, groupement ${t(r.g)} cm`:'Impact placé');
+};
+addEventListener('resize',()=>{if($('ph').open){const w=P.w;P.w=$('phWrap').clientWidth;const k=P.w/w;P.pts.forEach(p=>{p.x*=k;p.y*=k});drawPh()}else draw(false)});
+draw();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
