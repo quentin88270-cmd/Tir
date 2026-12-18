@@ -637,13 +637,13 @@ $('vClose').onclick=()=>{$('view').close();$('vBody').innerHTML=''};
 /* ═══════════ COMPTE ET SAUVEGARDE EN LIGNE (Firebase) ═══════════ */
 const FB='https://www.gstatic.com/firebasejs/10.12.2/',SYNCK='clics_tir_sync',WANT='clics_tir_cloud';
 const FBC={apiKey:'AIzaSyCXznp6OdzVJZf2-8cbTayByEqQ_uwvhNg',authDomain:'tirs-d7854.firebaseapp.com',projectId:'tirs-d7854',storageBucket:'tirs-d7854.firebasestorage.app',messagingSenderId:'907864681384',appId:'1:907864681384:web:dd603bca386ddda2310b9d'};
-let CL=null,CU=null,pulling=false,pushT=0,lastOk=0,cErr='',cBusy=false,acctKey='',lastSig='';
+let preDone=0,CL=null,CU=null,pulling=false,pushT=0,lastOk=0,cErr='',cBusy=false,acctKey='',lastSig='';
 const sigNow=()=>JSON.stringify([st.name,st.scopes,st.rifles,st.ammos,st.rel,st.log,st.ri,st.max,st.env,st.tro,st.docs,st.tStep,st.tMax]);
 lastSig=sigNow();
 /* Appelée à chaque enregistrement local : date la modification et programme l'envoi */
 function syncTick(){const s=sigNow();if(s===lastSig)return;lastSig=s;st.upd=Date.now();if(CU&&!pulling){clearTimeout(pushT);pushT=setTimeout(()=>push().catch(cFail),3000)}}
 const APPLE=false; // passer à true une fois « Se connecter avec Apple » configuré dans Firebase (compte développeur Apple requis)
-const MSG={'auth/popup-closed-by-user':'Fenêtre fermée avant la fin.','auth/cancelled-popup-request':'','auth/popup-blocked':'Le navigateur a bloqué la fenêtre de connexion.','auth/unauthorized-domain':'Ce site n’est pas dans les domaines autorisés de Firebase.','auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Entrez le mot de passe.','auth/weak-password':'Mot de passe trop court : 6 caractères au minimum.','auth/email-already-in-use':'Ce compte existe déjà. Touchez Se connecter.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d’essais. Patientez un peu.','auth/operation-not-allowed':'La connexion par e-mail n’est pas activée dans Firebase.','permission-denied':'Accès refusé : vérifiez les règles Firestore.','unavailable':'Pas de connexion internet.','failed-precondition':'La base Firestore n’est pas créée dans Firebase.','not-found':'La base Firestore n’est pas créée dans Firebase.'};
+const MSG={'auth/internal-error':'Erreur interne de connexion Google.','auth/web-storage-unsupported':'Le navigateur bloque le stockage nécessaire à la connexion.','auth/popup-closed-by-user':'Fenêtre fermée avant la fin.','auth/cancelled-popup-request':'','auth/popup-blocked':'Le navigateur a bloqué la fenêtre de connexion.','auth/unauthorized-domain':'Ce site n’est pas dans les domaines autorisés de Firebase.','auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Entrez le mot de passe.','auth/weak-password':'Mot de passe trop court : 6 caractères au minimum.','auth/email-already-in-use':'Ce compte existe déjà. Touchez Se connecter.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d’essais. Patientez un peu.','auth/operation-not-allowed':'La connexion par e-mail n’est pas activée dans Firebase.','permission-denied':'Accès refusé : vérifiez les règles Firestore.','unavailable':'Pas de connexion internet.','failed-precondition':'La base Firestore n’est pas créée dans Firebase.','not-found':'La base Firestore n’est pas créée dans Firebase.'};
 const cMsg=e=>MSG[e&&e.code]||MSG[String(e&&e.code).replace('firestore/','')]||('Erreur : '+((e&&e.code)||(e&&e.message)||'inconnue'));
 function cFail(e){cErr=cMsg(e);cBusy=false;pulling=false;drawAcct(true)}
 async function cloud(){
@@ -706,11 +706,19 @@ function drawAcct(force){
     <button type="button" class="btn" id="cGoo" ${cBusy?'disabled':''} style="width:100%">Continuer avec Google</button>${APPLE?`<button type="button" class="btn" id="cApp" ${cBusy?'disabled':''} style="width:100%;margin-top:8px">Continuer avec Apple</button>`:''}
     <button type="button" class="lnk" id="cLost" style="margin-top:10px">Mot de passe oublié</button></form>`;
     if(wait)return;
+    if(!CL&&!preDone){preDone=1;cloud().catch(()=>{preDone=0})}
     $('cMail').value=km;$('cPass').value=kp;
     const go=async k=>{const m=$('cMail').value.trim(),p=$('cPass').value;if(!m||!p){cErr=m?'Entrez le mot de passe.':'Entrez votre adresse e-mail.';$('cErr').textContent=cErr;return}
       cBusy=true;cErr='';drawAcct(true);
       try{const c=await cloud();await(k==='up'?c.au.createUserWithEmailAndPassword:c.au.signInWithEmailAndPassword)(c.auth,m,p)}catch(e){cBusy=false;cErr=cMsg(e);drawAcct(true)}};
-    const prov=async k=>{cBusy=true;cErr='';drawAcct(true);try{const c=await cloud();await c.au.signInWithPopup(c.auth,k==='g'?new c.au.GoogleAuthProvider():new c.au.OAuthProvider('apple.com'))}catch(e){cBusy=false;cErr=cMsg(e);drawAcct(true)}};
+    /* Le popup doit s'ouvrir tout de suite après le toucher, sinon iPhone le bloque (page blanche) : le module est donc chargé d'avance. */
+    const prov=k=>{
+      if(!CL){toast('Préparation… touchez de nouveau dans une seconde');cloud().then(()=>drawAcct(true)).catch(e=>{cErr=cMsg(e);drawAcct(true)});return}
+      const c=CL,p=k==='g'?new c.au.GoogleAuthProvider():new c.au.OAuthProvider('apple.com');
+      cBusy=true;cErr='';drawAcct(true);
+      c.au.signInWithPopup(c.auth,p).catch(e=>{
+        if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')&&c.au.signInWithRedirect){c.au.signInWithRedirect(c.auth,p);return}
+        cBusy=false;cErr=cMsg(e);drawAcct(true)})};
     $('cGoo').onclick=()=>prov('g');if($('cApp'))$('cApp').onclick=()=>prov('a');
     $('cForm').onsubmit=e=>{e.preventDefault();go('in')};$('cUp').onclick=()=>go('up');
     $('cLost').onclick=async()=>{const m=$('cMail').value.trim();if(!m){$('cErr').textContent='Entrez d’abord votre adresse e-mail.';return}
