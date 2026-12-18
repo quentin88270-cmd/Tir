@@ -1,4 +1,4 @@
-# Clics Tir
+# TLD (tir longue distance)
 
 Une distance = un nombre de clics. Application web hors-ligne pour le tir sportif longue distance, avec des lunettes en MIL ou en MOA.
 

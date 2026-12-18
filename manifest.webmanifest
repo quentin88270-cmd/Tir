@@ -1,6 +1,6 @@
 {
-  "name": "Clics Tir",
-  "short_name": "Clics Tir",
+  "name": "TLD, tir longue distance",
+  "short_name": "TLD",
   "description": "Une distance = un nombre de clics, en MIL ou en MOA.",
   "lang": "fr",
   "start_url": "./",

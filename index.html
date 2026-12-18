@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Clics Tir</title>
+<title>TLD</title>
 <meta name="description" content="Une distance = un nombre de clics. Calculateur de clics MIL / MOA pour le tir sportif longue distance.">
 <meta name="theme-color" content="#1B242D">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Clics Tir">
+<meta name="apple-mobile-web-app-title" content="TLD">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -777,9 +777,9 @@ const condText=()=>(st.w.s>0?(noDir()?'Vent non compté (direction de tir inconn
 /* ── Carnet ── */
 const gMoa=x=>x.group&&x.group*10/x.d/MOA;
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
-function stats(){const L=st.log,g=L.filter(x=>x.group&&x.shots>=3).map(gMoa);return{n:L.length,days:new Set(L.map(x=>x.date)).size,shots:L.reduce((a,x)=>a+(x.shots||0),0),best:g.length?Math.min(...g):null,far:L.reduce((a,x)=>Math.max(a,x.d),0),rel:st.rel.length}}
+function stats(){const L=st.log,g=L.filter(x=>x.group&&x.shots>=3).map(gMoa);return{n:L.length,days:new Set(L.map(x=>x.date)).size,shots:L.reduce((a,x)=>a+(x.shots||0),0),best:g.length?Math.min(...g):null,far:L.reduce((a,x)=>Math.max(a,x.d),0),ds:new Set(L.map(x=>Math.round(x.d))),rel:st.rel.length}}
 const TRO=[['one','Premier carton','1 série',s=>s.n,1],['days','Habitué','5 séances',s=>s.days,5],['s100','Cent coups','100 coups',s=>s.shots,100],['s1000','Mille coups','1 000 coups',s=>s.shots,1000],
-  ['rel','Métronome','3 relevés',s=>s.rel,3],['moa2','Serré','Moins de 2 MOA',s=>s.best&&s.best<=2?1:0,1],['moa1','Chirurgien','Moins de 1 MOA',s=>s.best&&s.best<=1?1:0,1],['d300','Longue vue','Série à 300 m',s=>s.far,300],['d500','Horizon','Série à 500 m',s=>s.far,500]];
+  ['rel','Métronome','3 relevés',s=>s.rel,3],['moa2','Serré','Moins de 2 MOA',s=>s.best&&s.best<=2?1:0,1],['moa1','Chirurgien','Moins de 1 MOA',s=>s.best&&s.best<=1?1:0,1],['p25','Tir de proximité','Série à 25 m',s=>s.ds.has(25)?1:0,1],['p50','Mi-distance','Série à 50 m',s=>s.ds.has(50)?1:0,1],['p100','Centenaire','Série à 100 m',s=>s.ds.has(100)?1:0,1],['p200','Double cent','Série à 200 m',s=>s.ds.has(200)?1:0,1],['tour','Tour de piste','5 distances différentes',s=>s.ds.size,5],['d300','Longue vue','Série à 300 m',s=>s.far,300],['d500','Horizon','Série à 500 m',s=>s.far,500]];
 function checkTro(){const s=stats(),won=TRO.filter(t=>!st.tro.includes(t[0])&&t[3](s)>=t[4]);won.forEach(t=>st.tro.push(t[0]));save();return won}
 const frDate=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
 function drawLog(){
@@ -982,13 +982,13 @@ $('relList').onclick=e=>{const b=e.target.closest('button');if(b){st.rel.splice(
 [['eT',-40,55,v=>st.env.t=v],['eA',-100,4500,v=>st.env.a=v],['eMax',50,2000,v=>{st.max=st.tMax=Math.round(v);st.d=Math.min(st.d,st.max)}]].forEach(([i,a,b,f])=>$(i).onchange=e=>{const v=num(e.target.value);e.target.blur();if(v>=a&&v<=b)f(v);else toast(`Entre ${a} et ${b}`);draw()});
 /* Sauvegarde */
 $('bkOut').onclick=async()=>{
-  const name=`clics-tir-${today()}.json`,f=new File([JSON.stringify(st,null,1)],name,{type:'application/json'});
+  const name=`tld-${today()}.json`,f=new File([JSON.stringify(st,null,1)],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Sauvegarde téléchargée')};
 $('bkOut').addEventListener('click',()=>{try{localStorage.setItem('clics_tir_exp',Date.now())}catch(e){}});
 $('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   let o=null;try{o=clean(JSON.parse(await f.text()))}catch(x){}
-  if(!o){toast('Ce fichier n’est pas une sauvegarde Clics Tir');return}
+  if(!o){toast('Ce fichier n’est pas une sauvegarde TLD');return}
   if((st.name||st.rifles.length)&&!confirm(`Remplacer votre profil actuel par celui de ${o.name||'ce fichier'} ?`))return;
   st=o;st.tab='prof';shown=-1;draw();toast('Profil importé')};
 /* ═══════════ PHOTO DE LA CIBLE ═══════════ */
