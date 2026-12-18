@@ -163,6 +163,7 @@ dialog::backdrop{background:rgba(10,15,20,.6)}
 #view img{display:block;max-width:100%;max-height:75dvh;margin:0 auto;border-radius:8px}
 #acct .btn[disabled]{opacity:.5}
 #view{max-width:700px}#vBody{min-height:40px}
+#hd[hidden]~main{padding-top:calc(14px + env(safe-area-inset-top))}html{background:var(--bg)}
 
 @media print{
   :root{--ink:#000;--mute:#333;--line:#999;--surface:#fff;--bg:#fff;--ok:#000}
@@ -643,7 +644,7 @@ lastSig=sigNow();
 /* Appelée à chaque enregistrement local : date la modification et programme l'envoi */
 function syncTick(){const s=sigNow();if(s===lastSig)return;lastSig=s;st.upd=Date.now();if(CU&&!pulling){clearTimeout(pushT);pushT=setTimeout(()=>push().catch(cFail),3000)}}
 const APPLE=false; // passer à true une fois « Se connecter avec Apple » configuré dans Firebase (compte développeur Apple requis)
-const MSG={'auth/internal-error':'Erreur interne de connexion Google.','auth/web-storage-unsupported':'Le navigateur bloque le stockage nécessaire à la connexion.','auth/popup-closed-by-user':'Fenêtre fermée avant la fin.','auth/cancelled-popup-request':'','auth/popup-blocked':'Le navigateur a bloqué la fenêtre de connexion.','auth/unauthorized-domain':'Ce site n’est pas dans les domaines autorisés de Firebase.','auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Entrez le mot de passe.','auth/weak-password':'Mot de passe trop court : 6 caractères au minimum.','auth/email-already-in-use':'Ce compte existe déjà. Touchez Se connecter.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d’essais. Patientez un peu.','auth/operation-not-allowed':'La connexion par e-mail n’est pas activée dans Firebase.','permission-denied':'Accès refusé : vérifiez les règles Firestore.','unavailable':'Pas de connexion internet.','failed-precondition':'La base Firestore n’est pas créée dans Firebase.','not-found':'La base Firestore n’est pas créée dans Firebase.'};
+const MSG={'auth/popup-blocked':'Google est bloqué ici. Ouvrez TLD dans Safari, ou utilisez e-mail et mot de passe.','auth/operation-not-supported-in-this-environment':'Google ne marche pas dans ce mode. Ouvrez TLD dans Safari, ou utilisez e-mail et mot de passe.','auth/internal-error':'Erreur interne de connexion Google.','auth/web-storage-unsupported':'Le navigateur bloque le stockage nécessaire à la connexion.','auth/popup-closed-by-user':'Fenêtre fermée avant la fin.','auth/cancelled-popup-request':'','auth/unauthorized-domain':'Ce site n’est pas dans les domaines autorisés de Firebase.','auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Entrez le mot de passe.','auth/weak-password':'Mot de passe trop court : 6 caractères au minimum.','auth/email-already-in-use':'Ce compte existe déjà. Touchez Se connecter.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d’essais. Patientez un peu.','auth/operation-not-allowed':'La connexion par e-mail n’est pas activée dans Firebase.','permission-denied':'Accès refusé : vérifiez les règles Firestore.','unavailable':'Pas de connexion internet.','failed-precondition':'La base Firestore n’est pas créée dans Firebase.','not-found':'La base Firestore n’est pas créée dans Firebase.'};
 const cMsg=e=>MSG[e&&e.code]||MSG[String(e&&e.code).replace('firestore/','')]||('Erreur : '+((e&&e.code)||(e&&e.message)||'inconnue'));
 function cFail(e){cErr=cMsg(e);cBusy=false;pulling=false;drawAcct(true)}
 async function cloud(){
@@ -703,7 +704,7 @@ function drawAcct(force){
     <p class="err" id="cErr" role="alert">${esc(cErr)}</p>
     <div class="row"><button class="btn main" id="cIn" ${cBusy?'disabled':''}>Se connecter</button><button type="button" class="btn" id="cUp" ${cBusy?'disabled':''}>Créer le compte</button></div>
     <p class="mute" style="text-align:center;margin:12px 0 8px">ou</p>
-    <button type="button" class="btn" id="cGoo" ${cBusy?'disabled':''} style="width:100%">Continuer avec Google</button>${APPLE?`<button type="button" class="btn" id="cApp" ${cBusy?'disabled':''} style="width:100%;margin-top:8px">Continuer avec Apple</button>`:''}
+    <button type="button" class="btn" id="cGoo" ${cBusy?'disabled':''} style="width:100%">Continuer avec Google</button>${(navigator.standalone||matchMedia('(display-mode:standalone)').matches)?'<small class="mute" style="display:block;margin-top:6px">Dans l’appli de l’écran d’accueil, Google peut être bloqué. Utilisez alors Safari, ou e-mail et mot de passe avec la même adresse : c’est le même compte.</small>':''}${APPLE?`<button type="button" class="btn" id="cApp" ${cBusy?'disabled':''} style="width:100%;margin-top:8px">Continuer avec Apple</button>`:''}
     <button type="button" class="lnk" id="cLost" style="margin-top:10px">Mot de passe oublié</button></form>`;
     if(wait)return;
     if(!CL&&!preDone){preDone=1;cloud().catch(()=>{preDone=0})}
@@ -717,7 +718,6 @@ function drawAcct(force){
       const c=CL,p=k==='g'?new c.au.GoogleAuthProvider():new c.au.OAuthProvider('apple.com');
       cBusy=true;cErr='';drawAcct(true);
       c.au.signInWithPopup(c.auth,p).catch(e=>{
-        if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')&&c.au.signInWithRedirect){c.au.signInWithRedirect(c.auth,p);return}
         cBusy=false;cErr=cMsg(e);drawAcct(true)})};
     $('cGoo').onclick=()=>prov('g');if($('cApp'))$('cApp').onclick=()=>prov('a');
     $('cForm').onsubmit=e=>{e.preventDefault();go('in')};$('cUp').onclick=()=>go('up');
