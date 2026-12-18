@@ -12,13 +12,23 @@ L'application démarre vide : on crée son profil (prénom), puis sa lunette, so
 
 Sur iPhone : ouvrir l'adresse dans Safari, puis Partager → Sur l'écran d'accueil.
 
+## Compte en ligne (Firebase)
+
+Réglages à faire une fois dans la console Firebase (projet `tirs-d7854`) :
+
+1. **Authentication → Méthode de connexion** : activer **E-mail/Mot de passe**, et **Google** si souhaité.
+2. **Authentication → Paramètres → Domaines autorisés** : ajouter `<compte>.github.io`.
+3. **Firestore Database → Créer une base** (mode production, région Europe), puis onglet **Règles** : coller le contenu de `firestore.rules` et **Publier**.
+
+Les clés Firebase dans `index.html` sont publiques par conception ; seules les règles protègent les données. Le profil, le carnet et les documents (photos réduites ou PDF de 650 Ko maximum) sont envoyés dans le compte de l'utilisateur, lisibles par lui seul.
+
 ## Écrans
 
 - **Distance** : clics verticaux et latéraux pour la distance choisie, vent météo ou saisi, tir en pente, relevés de clics réels qui recalent l'appli.
 - **Corriger** : « je suis trop haut de … cm, trop à gauche de … cm », ou une photo de la cible (deux points pour l'échelle, le centre, puis chaque impact).
 - **Table** : toutes les distances, imprimable.
 - **Carnet** : séances (distance, coups, groupement, conditions) et trophées.
-- **Profil** : armes, lunettes, munitions, conditions du jour, sauvegarde.
+- **Profil** : armes, lunettes, munitions, documents (licence, carte de tir, certificat médical, assurance) avec échéance et rappel à l'ouverture, compte en ligne, conditions du jour, sauvegarde sur fichier.
 
 ## Calcul
 
@@ -29,7 +39,7 @@ Sur iPhone : ouvrir l'adresse dans Safari, puis Partager → Sur l'écran d'accu
 
 ## Données
 
-- Les réglages, le carnet et les relevés sont enregistrés dans le navigateur du téléphone. Les photos de cible ne quittent jamais l'appareil.
+- Les réglages, le carnet, les relevés et les documents sont enregistrés dans le navigateur du téléphone. Les photos de cible ne quittent jamais l'appareil. Avec un compte, profil, carnet et documents sont aussi copiés dans Firebase (Google).
 - Seule la position arrondie (environ 1 km) part vers Open-Meteo, quand on appuie sur « Vent météo ».
 - **Profil → Exporter** crée un fichier de sauvegarde ; **Importer** le relit sur un autre téléphone.
 

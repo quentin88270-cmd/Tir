@@ -157,6 +157,12 @@ dialog::backdrop{background:rgba(10,15,20,.6)}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 [hidden]{display:none!important}
 
+#due{margin:12px 0 0}.dueb{display:block;width:100%;text-align:left;border:2px solid var(--flag);margin:0}
+.dueb b{display:block;font-size:16px;margin-bottom:2px}.dueb span{display:block;font-size:15px}
+.it span.dw,.dw{color:#B00020;font-weight:650}@media (prefers-color-scheme:dark){.it span.dw,.dw{color:#FF8A80}}
+#view img{display:block;max-width:100%;max-height:75dvh;margin:0 auto;border-radius:8px}
+#acct .btn[disabled]{opacity:.5}
+
 @media print{
   :root{--ink:#000;--mute:#333;--line:#999;--surface:#fff;--bg:#fff;--ok:#000}
   header,nav,.noprint{display:none!important} body{padding:0;background:#fff} main{padding:0}
@@ -174,6 +180,7 @@ dialog::backdrop{background:rgba(10,15,20,.6)}
 </div></header>
 
 <main class="wrap">
+<div id="due" hidden></div>
 <!-- ACCUEIL : création du profil -->
 <section id="t-start" hidden>
   <div class="start">
@@ -184,6 +191,7 @@ dialog::backdrop{background:rgba(10,15,20,.6)}
     <div id="stForm"></div>
     <button class="btn ghost" id="stSkip">Plus tard</button>
     <button class="btn ghost" id="stImport">J’ai déjà une sauvegarde</button>
+    <button class="btn ghost" id="stAcct">J’ai un compte en ligne</button>
   </div>
 </section>
 
@@ -302,15 +310,17 @@ dialog::backdrop{background:rgba(10,15,20,.6)}
   <h3>Mes armes</h3><div class="card list" id="pRifles"></div>
   <h3>Mes lunettes</h3><div class="card list" id="pScopes"></div>
   <h3>Mes munitions</h3><div class="card list" id="pAmmos"></div>
+  <h3>Documents</h3><div class="card list" id="pDocs"></div>
+  <h3>Sauvegarde en ligne</h3><div class="card" id="acct"></div>
   <h3>Conditions du jour</h3>
   <div class="card"><div class="row">
     <label class="f">Température (°C)<input id="eT" inputmode="text" enterkeyhint="done"></label>
     <label class="f">Altitude (m)<input id="eA" inputmode="text" enterkeyhint="done"></label>
     <label class="f" style="margin:0">Distance max (m)<input id="eMax" inputmode="numeric" enterkeyhint="done"></label>
   </div></div>
-  <h3>Sauvegarde</h3>
+  <h3>Sauvegarde sur fichier</h3>
   <div class="card">
-    <p class="mute" style="margin-top:0">Tout est enregistré sur ce téléphone. Gardez une copie pour en changer sans rien perdre.</p>
+    <p class="mute" style="margin-top:0">Tout est aussi enregistré sur ce téléphone. Les documents ne sont pas dans ce fichier : ils suivent la sauvegarde en ligne.</p>
     <div class="row" style="margin-top:12px"><button class="btn main" id="bkOut">Exporter</button><button class="btn" id="bkIn">Importer</button></div>
     <input type="file" id="bkFile" accept=".json,application/json" hidden>
   </div>
@@ -336,6 +346,8 @@ dialog::backdrop{background:rgba(10,15,20,.6)}
   <div class="row" style="margin-top:12px"><button class="btn" id="phUndo">Annuler le point</button><button class="btn main" id="phDone">Calculer</button></div>
 </dialog>
 <input type="file" id="phFile" accept="image/*" hidden>
+<input type="file" id="dcFile" accept="image/*,application/pdf" hidden>
+<dialog id="view" aria-label="Document"><div class="shhd"><h2>Document</h2><button class="lnk" id="vClose">Fermer</button></div><img id="vImg" alt="Document enregistré"></dialog>
 <div id="toast" role="status"></div>
 
 <script>
@@ -390,7 +402,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const unitMrad=s=>s.u==='MOA'?MOA:1,clickMrad=s=>s.click*unitMrad(s),turnOf=s=>s.turn||0;
 /* ═══════════ ÉTAT (vide au départ) ═══════════ */
 const DMIN=25,DMAX=500,KEY='clics_tir_v3';
-const ZERO=()=>({v:3,name:'',skip:false,scopes:[],rifles:[],ammos:[],rel:[],log:[],ri:null,d:100,max:DMAX,w:{s:0,dir:3},env:{t:15,a:300},az:null,slope:0,corr:{d:'100',v:'',h:'',sv:1,sh:1},tStep:50,tMax:DMAX,phCm:'',tro:[],tab:'dist'});
+const ZERO=()=>({v:3,name:'',skip:false,scopes:[],rifles:[],ammos:[],rel:[],log:[],ri:null,docs:[],upd:0,d:100,max:DMAX,w:{s:0,dir:3},env:{t:15,a:300},az:null,slope:0,corr:{d:'100',v:'',h:'',sv:1,sh:1},tStep:50,tMax:DMAX,phCm:'',tro:[],tab:'dist'});
 /* Contrôle strict : sert à l'ouverture et à l'import d'une sauvegarde */
 function clean(o){
   if(!o||typeof o!=='object'||o.v!==3)return null;
@@ -401,6 +413,7 @@ function clean(o){
   z.rifles=arr(o.rifles).filter(x=>n(x.h,0,20)&&n(x.zero,10,1000)).map(x=>({id:id(x.id),name:s(x.name),cal:s(x.cal),h:x.h,zero:x.zero,scope:id(x.scope),ammo:id(x.ammo)}));
   z.rel=arr(o.rel).filter(x=>n(x.d,10,2000)&&n(x.m,-200,200)&&x.c).map(x=>({r:id(x.r),a:id(x.a),d:x.d,m:x.m,z:+x.z,h:+x.h,c:{t:+x.c.t||0,a:+x.c.a||0,s:+x.c.s||0}}));
   z.log=arr(o.log).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.date)&&n(x.d,1,3000)).map(x=>({id:id(x.id),date:x.date,d:x.d,shots:n(x.shots,1,9999)?x.shots:null,group:n(x.group,.01,500)?x.group:null,rifle:s(x.rifle),ammo:s(x.ammo),scope:s(x.scope),clics:s(x.clics),cond:s(x.cond),note:String(x.note??'').slice(0,500)}));
+  z.docs=arr(o.docs).filter(x=>/^\d{4}-\d\d-\d\d$/.test(x.exp)||!x.exp).map(x=>({id:id(x.id),type:s(x.type),name:s(x.name),exp:String(x.exp||''),rem:n(x.rem,0,365)?x.rem:30,has:!!x.has,mime:s(x.mime),size:n(x.size,0,5e6)?x.size:0})).slice(0,50);z.upd=n(o.upd,0,9e15)?o.upd:0;
   z.ri=id(o.ri)||null;z.max=n(o.max,50,2000)?o.max:DMAX;z.d=n(o.d,DMIN,z.max)?o.d:100;
   z.tMax=n(o.tMax,25,2000)?o.tMax:z.max;z.tStep=[10,25,50,100].includes(o.tStep)?o.tStep:50;
   if(o.env&&n(o.env.t,-40,55)&&n(o.env.a,-100,4500))z.env={t:o.env.t,a:o.env.a};
@@ -413,7 +426,7 @@ function clean(o){
 let st=ZERO();
 try{st=clean(JSON.parse(localStorage.getItem(KEY)))||st}catch(e){}
 let full=false;
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){if(!full){full=true;toast('Le téléphone refuse d’enregistrer. Exportez votre profil.')}}};
+const save=()=>{try{if(typeof syncTick==='function')syncTick()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){if(!full){full=true;toast('Le téléphone refuse d’enregistrer. Exportez votre profil.')}}};
 const by=(a,id)=>a.find(x=>x.id===id)||null;
 const rifle=()=>by(st.rifles,st.ri)||st.rifles[0]||null;
 const ammo=()=>{const r=rifle();return r&&(by(st.ammos,r.ammo)||st.ammos[0])||null};
@@ -537,6 +550,158 @@ function drawWind(){
   }else L.push(w.s>0?'Saisi à la main. Le haut du cercle est la cible.':'Cherchez le vent par la météo, ou entrez-le à la main.');
   $('wInfo').textContent=L.join(' ');
 }
+/* ═══════════ DOCUMENTS (licence, carte de tir…) ═══════════ */
+const DOCT=['Licence','Carte de tir','Certificat médical','Assurance','Autre'],DREM=[7,15,30,60],DMAXB=650e3;
+const IDBo=()=>new Promise((ok,ko)=>{try{const r=indexedDB.open('clics_tir_files',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}});
+const idbDo=(mode,f)=>IDBo().then(db=>new Promise((ok,ko)=>{const t=db.transaction('f',mode),q=f(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ko(t.error)}));
+const fPut=(id,rec)=>idbDo('readwrite',s=>s.put(rec,id));
+const fGet=id=>idbDo('readonly',s=>s.get(id)).catch(()=>null);
+const fDel=id=>idbDo('readwrite',s=>s.delete(id)).catch(()=>{});
+function readFile(f){return new Promise((ok,ko)=>{
+  if(f.type==='application/pdf'){if(f.size>DMAXB)return ko(new Error('PDF trop lourd (650 Ko maximum). Prenez plutôt une photo.'));
+    const r=new FileReader();r.onload=()=>ok({d:r.result,mime:'application/pdf'});r.onerror=()=>ko(new Error('Fichier illisible'));r.readAsDataURL(f);return}
+  if(!/^image\//.test(f.type))return ko(new Error('Une photo ou un PDF, uniquement.'));
+  const u=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{const k=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    let q=.72,d=c.toDataURL('image/jpeg',q);while(d.length>DMAXB*1.3&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}
+    d.length>DMAXB*1.3?ko(new Error('Photo trop lourde.')):ok({d,mime:'image/jpeg'})};
+  im.onerror=()=>{URL.revokeObjectURL(u);ko(new Error('Photo illisible'))};im.src=u})}
+const dLeft=x=>x.exp?Math.round((new Date(x.exp+'T12:00')-new Date(today()+'T12:00'))/864e5):null;
+const dSoon=x=>{const d=dLeft(x);return d!==null&&d<=x.rem};
+const dText=x=>{const d=dLeft(x);return d===null?'Sans échéance':d<0?`Expiré depuis ${pl(-d,'jour')}`:d===0?'Expire aujourd’hui':`Expire le ${new Date(x.exp+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})} (dans ${pl(d,'jour')})`};
+const dSort=()=>st.docs.slice().sort((a,b)=>(a.exp||'9999').localeCompare(b.exp||'9999'));
+function drawDocs(){
+  $('pDocs').innerHTML=dSort().map(x=>`<div class="it"><button class="go" data-doc="${x.id}" aria-label="Modifier ${esc(x.name)}"><b>${esc(x.name)}</b><span class="${dSoon(x)?'dw':''}">${dSoon(x)?'À renouveler · ':''}${dText(x)}</span></button>${x.has?`<button class="use" data-view="${x.id}">Voir</button>`:''}</div>`).join('')
+    +`<button class="add" id="dcAdd">+ Ajouter un document</button>`;
+}
+const dueItems=()=>dSort().filter(dSoon);
+function drawDue(){
+  const box=$('due'),it=dueItems(),L=[];
+  it.slice(0,3).forEach(x=>{const d=dLeft(x);L.push(`${x.name} : ${d<0?'expiré':d===0?'expire aujourd’hui':'expire dans '+pl(d,'jour')}`)});
+  if(!it.length&&st.name&&!(CU)){ // rappel de sauvegarde
+    let t=+localStorage.getItem('clics_tir_exp')||0;if(!t){t=Date.now();try{localStorage.setItem('clics_tir_exp',t)}catch(e){}}
+    if(Date.now()-t>30*864e5&&(st.rifles.length||st.log.length))L.push('Pensez à sauvegarder votre profil (onglet Profil).');
+  }
+  box.hidden=!L.length;box.innerHTML=L.length?`<button class="card dueb" id="dueGo"><b>${it.length?'Documents à renouveler':'Sauvegarde'}</b>${L.map(l=>`<span>${esc(l)}</span>`).join('')}</button>`:'';
+}
+async function showDoc(id){
+  let r=await fGet(id);if(!r&&typeof cloudFile==='function')r=await cloudFile(id);
+  if(!r){toast('Fichier absent de ce téléphone. Connectez-vous à la sauvegarde en ligne.');return}
+  if(r.d.startsWith('data:application/pdf')){const b=await (await fetch(r.d)).blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.target='_blank';a.rel='noopener';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return}
+  $('vImg').src=r.d;$('view').showModal();
+}
+let dcPend=null;
+function editDoc(id){
+  const x=id?by(st.docs,id):null,v=x||{type:DOCT[0],name:'',exp:'',rem:30,has:false};dcPend=null;
+  $('shBody').innerHTML=`<form novalidate><label class="f">Type<select id="dcT">${DOCT.map(t=>`<option${t===v.type?' selected':''}>${t}</option>`).join('')}</select></label>
+  <label class="f">Nom (facultatif)<input id="dcN" maxlength="40" value="${esc(v.name===v.type?'':v.name)}" placeholder="ex. Licence 2027" autocomplete="off"></label>
+  <label class="f">Date d’échéance<input id="dcE" type="date" value="${v.exp}"><small>Laissez vide s’il n’y en a pas.</small></label>
+  <label class="f">Me prévenir<select id="dcR">${DREM.map(d=>`<option value="${d}"${d===v.rem?' selected':''}>${d} jours avant</option>`).join('')}</select></label>
+  <p class="mute" id="dcF">${v.has?'Un fichier est enregistré.':'Aucun fichier.'}</p><p class="err" id="dcErr"></p>
+  <button type="button" class="btn" id="dcPick">${v.has?'Remplacer la photo ou le PDF':'Ajouter la photo ou le PDF'}</button>
+  <button class="btn main" style="margin-top:10px">Enregistrer</button></form>`+(x?'<button class="btn del" id="dcDel" style="margin-top:10px">Supprimer</button>':'');
+  $('dcPick').onclick=()=>$('dcFile').click();
+  if(x)$('dcDel').onclick=async()=>{if(!confirm('Supprimer « '+x.name+' » ?'))return;st.docs=st.docs.filter(y=>y!==x);await fDel(x.id);if(typeof cloudDelFile==='function')cloudDelFile(x.id);shut();draw()};
+  $('shBody').querySelector('form').onsubmit=async e=>{e.preventDefault();
+    const t=$('dcT').value,o={type:t,name:$('dcN').value.trim().slice(0,40)||t,exp:$('dcE').value,rem:+$('dcR').value};
+    if(o.exp&&!/^\d{4}-\d\d-\d\d$/.test(o.exp)){$('dcErr').textContent='Date invalide.';return}
+    const d=x||{id:uid(),has:false,mime:'',size:0};Object.assign(d,o);
+    if(dcPend){try{await fPut(d.id,{d:dcPend.d,up:false})}catch(er){$('dcErr').textContent='Le téléphone refuse de garder le fichier.';return}
+      d.has=true;d.mime=dcPend.mime;d.size=dcPend.d.length}
+    if(!x)st.docs.push(d);document.activeElement.blur();shut();toast(x?'Modifié':'Document ajouté');draw()};
+  sheet(x?'Mon document':'Nouveau document');
+}
+$('dcFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{dcPend=await readFile(f);$('dcF').textContent=`${f.type==='application/pdf'?'PDF prêt':'Photo prête'} (${Math.round(dcPend.d.length*.75/1024)} Ko). Touchez Enregistrer.`;$('dcErr').textContent=''}catch(er){dcPend=null;$('dcErr').textContent=er.message}};
+$('pDocs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='dcAdd')editDoc();else if(b.dataset.doc)editDoc(b.dataset.doc);else if(b.dataset.view)showDoc(b.dataset.view)});
+$('due').addEventListener('click',e=>{if(e.target.closest('#dueGo')){st.tab='prof';draw();scrollTo(0,0)}});
+$('vClose').onclick=()=>{$('view').close();$('vImg').removeAttribute('src')};
+/* ═══════════ COMPTE ET SAUVEGARDE EN LIGNE (Firebase) ═══════════ */
+const FB='https://www.gstatic.com/firebasejs/10.12.2/',SYNCK='clics_tir_sync',WANT='clics_tir_cloud';
+const FBC={apiKey:'AIzaSyCXznp6OdzVJZf2-8cbTayByEqQ_uwvhNg',authDomain:'tirs-d7854.firebaseapp.com',projectId:'tirs-d7854',storageBucket:'tirs-d7854.firebasestorage.app',messagingSenderId:'907864681384',appId:'1:907864681384:web:dd603bca386ddda2310b9d'};
+let CL=null,CU=null,pulling=false,pushT=0,lastOk=0,cErr='',cBusy=false,acctKey='',lastSig='';
+const sigNow=()=>JSON.stringify([st.name,st.scopes,st.rifles,st.ammos,st.rel,st.log,st.ri,st.max,st.env,st.tro,st.docs,st.tStep,st.tMax]);
+lastSig=sigNow();
+/* Appelée à chaque enregistrement local : date la modification et programme l'envoi */
+function syncTick(){const s=sigNow();if(s===lastSig)return;lastSig=s;st.upd=Date.now();if(CU&&!pulling){clearTimeout(pushT);pushT=setTimeout(()=>push().catch(cFail),3000)}}
+const APPLE=false; // passer à true une fois « Se connecter avec Apple » configuré dans Firebase (compte développeur Apple requis)
+const MSG={'auth/popup-closed-by-user':'Fenêtre fermée avant la fin.','auth/cancelled-popup-request':'','auth/popup-blocked':'Le navigateur a bloqué la fenêtre de connexion.','auth/unauthorized-domain':'Ce site n’est pas dans les domaines autorisés de Firebase.','auth/invalid-email':'Adresse e-mail invalide.','auth/missing-password':'Entrez le mot de passe.','auth/weak-password':'Mot de passe trop court : 6 caractères au minimum.','auth/email-already-in-use':'Ce compte existe déjà. Touchez Se connecter.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d’essais. Patientez un peu.','auth/operation-not-allowed':'La connexion par e-mail n’est pas activée dans Firebase.','permission-denied':'Accès refusé : vérifiez les règles Firestore.','unavailable':'Pas de connexion internet.','failed-precondition':'La base Firestore n’est pas créée dans Firebase.','not-found':'La base Firestore n’est pas créée dans Firebase.'};
+const cMsg=e=>MSG[e&&e.code]||MSG[String(e&&e.code).replace('firestore/','')]||('Erreur : '+((e&&e.code)||(e&&e.message)||'inconnue'));
+function cFail(e){cErr=cMsg(e);cBusy=false;pulling=false;drawAcct(true)}
+async function cloud(){
+  if(CL)return CL;
+  const[a,au,fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
+  const app=a.initializeApp(FBC);CL={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};
+  au.onAuthStateChanged(CL.auth,u=>{CU=u;if(u){cErr='';try{localStorage.setItem(WANT,'1')}catch(e){}syncNow().catch(cFail)}drawAcct(true)});
+  return CL;
+}
+const ref=(...p)=>CL.fs.doc(CL.db,'users',CU.uid,...p);
+async function push(){
+  if(!CU||pulling)return;cBusy=true;drawAcct(true);const{fs}=CL;
+  for(const x of st.docs.filter(d=>d.has)){const r=await fGet(x.id);if(r&&!r.up){await fs.setDoc(ref('files',x.id),{d:r.d,upd:Date.now()});r.up=true;await fPut(x.id,r)}}
+  await fs.setDoc(ref(),{data:JSON.stringify(st),upd:st.upd});
+  try{localStorage.setItem(SYNCK,String(st.upd))}catch(e){}
+  lastOk=Date.now();cErr='';cBusy=false;drawAcct(true);
+}
+function adopt(o,upd){o.tab=st.tab;st=o;st.upd=upd;lastSig=sigNow();try{localStorage.setItem(SYNCK,String(upd))}catch(e){}shown=-1;save();draw()}
+async function syncNow(manual){
+  if(!CU)return;pulling=true;cBusy=true;cErr='';drawAcct(true);
+  const snap=await CL.fs.getDoc(ref()),sync=+localStorage.getItem(SYNCK)||0;
+  const has=!!(st.name||st.rifles.length||st.scopes.length||st.docs.length||st.log.length);let todo='push';
+  if(snap.exists()){
+    const c=snap.data();let o=null;try{o=clean(JSON.parse(c.data))}catch(e){}
+    if(!o)throw{code:'données illisibles'};
+    if(c.upd===st.upd&&has)todo='none';
+    else if(!has||(c.upd>st.upd&&st.upd<=sync))todo='adopt';
+    else if(c.upd>st.upd)todo=confirm('Les données en ligne sont plus récentes que celles de ce téléphone.\n\nOK : utiliser celles en ligne.\nAnnuler : garder ce téléphone et écraser la version en ligne.')?'adopt':'push';
+    if(todo==='adopt'){adopt(o,c.upd);toast('Profil récupéré')}
+  }else if(!has)todo='none';
+  pulling=false;
+  if(todo==='push')await push();else{lastOk=Date.now();cBusy=false;drawAcct(true)}
+  if(manual)toast('Synchronisé');
+}
+async function cloudFile(id){
+  try{if(!CU)return null;const s=await CL.fs.getDoc(ref('files',id));if(!s.exists())return null;const r={d:s.data().d,up:true};await fPut(id,r);return r}catch(e){return null}
+}
+function cloudDelFile(id){if(CU)CL.fs.deleteDoc(ref('files',id)).catch(()=>{})}
+/* Écran du compte */
+function drawAcct(force){
+  const box=$('acct');if(!box)return;
+  const key=[CU?CU.uid:'out',cBusy,cErr,lastOk,CL?1:0,localStorage.getItem(WANT)&&!CL?1:0].join('|');
+  if(!force&&key===acctKey)return;if(key===acctKey&&box.contains(document.activeElement))return;acctKey=key;
+  const km=$('cMail')?$('cMail').value:'',kp=$('cPass')?$('cPass').value:'';
+  if(CU){
+    box.innerHTML=`<p style="margin:0"><b>Connecté</b><br><span class="mute">${esc(CU.email||'')}</span></p>
+    <p class="mute" role="status">${cErr?`<span class="dw">${esc(cErr)}</span>`:cBusy?'Synchronisation…':lastOk?'Dernière sauvegarde en ligne à '+new Date(lastOk).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.':''}</p>
+    <div class="row"><button class="btn main" id="cSync">Synchroniser</button><button class="btn" id="cOut">Se déconnecter</button></div>
+    <p class="mute" style="margin-bottom:0">Profil, carnet et documents suivent votre compte sur tous vos téléphones.</p>`;
+    $('cSync').onclick=()=>syncNow(true).catch(cFail);
+    $('cOut').onclick=async()=>{if(!confirm('Se déconnecter ? Vos données restent sur ce téléphone.'))return;try{localStorage.removeItem(WANT)}catch(e){}await CL.au.signOut(CL.auth)};
+  }else{
+    const wait=localStorage.getItem(WANT)&&!CL&&!cErr;
+    box.innerHTML=wait?'<p class="mute" style="margin:0">Connexion au compte…</p>':`<p class="mute" style="margin-top:0">Gardez votre profil, votre carnet et vos documents en ligne, et retrouvez-les sur un autre téléphone.</p>
+    <form novalidate id="cForm"><label class="f">Adresse e-mail<input id="cMail" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="120"></label>
+    <label class="f">Mot de passe<input id="cPass" type="password" autocomplete="current-password" maxlength="100"></label>
+    <p class="err" id="cErr" role="alert">${esc(cErr)}</p>
+    <div class="row"><button class="btn main" id="cIn" ${cBusy?'disabled':''}>Se connecter</button><button type="button" class="btn" id="cUp" ${cBusy?'disabled':''}>Créer le compte</button></div>
+    <p class="mute" style="text-align:center;margin:12px 0 8px">ou</p>
+    <button type="button" class="btn" id="cGoo" ${cBusy?'disabled':''} style="width:100%">Continuer avec Google</button>${APPLE?`<button type="button" class="btn" id="cApp" ${cBusy?'disabled':''} style="width:100%;margin-top:8px">Continuer avec Apple</button>`:''}
+    <button type="button" class="lnk" id="cLost" style="margin-top:10px">Mot de passe oublié</button></form>`;
+    if(wait)return;
+    $('cMail').value=km;$('cPass').value=kp;
+    const go=async k=>{const m=$('cMail').value.trim(),p=$('cPass').value;if(!m||!p){cErr=m?'Entrez le mot de passe.':'Entrez votre adresse e-mail.';$('cErr').textContent=cErr;return}
+      cBusy=true;cErr='';drawAcct(true);
+      try{const c=await cloud();await(k==='up'?c.au.createUserWithEmailAndPassword:c.au.signInWithEmailAndPassword)(c.auth,m,p)}catch(e){cBusy=false;cErr=cMsg(e);drawAcct(true)}};
+    const prov=async k=>{cBusy=true;cErr='';drawAcct(true);try{const c=await cloud();await c.au.signInWithPopup(c.auth,k==='g'?new c.au.GoogleAuthProvider():new c.au.OAuthProvider('apple.com'))}catch(e){cBusy=false;cErr=cMsg(e);drawAcct(true)}};
+    $('cGoo').onclick=()=>prov('g');if($('cApp'))$('cApp').onclick=()=>prov('a');
+    $('cForm').onsubmit=e=>{e.preventDefault();go('in')};$('cUp').onclick=()=>go('up');
+    $('cLost').onclick=async()=>{const m=$('cMail').value.trim();if(!m){$('cErr').textContent='Entrez d’abord votre adresse e-mail.';return}
+      try{const c=await cloud();await c.au.sendPasswordResetEmail(c.auth,m);toast('Si ce compte existe, un e-mail vient d’être envoyé')}catch(e){$('cErr').textContent=cMsg(e)}};
+  }
+}
+addEventListener('online',()=>{if(localStorage.getItem(WANT)&&!CU)cloud().catch(()=>{});else if(CU&&cErr)syncNow().catch(cFail)});
+if(localStorage.getItem(WANT))cloud().catch(e=>{cErr='Hors connexion : la sauvegarde en ligne reprendra plus tard.';drawAcct(true)});
 /* ═══════════ ÉCRANS ═══════════ */
 let rVal=null,tT;
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)};
@@ -616,6 +781,7 @@ function drawProf(){
   $('pRifles').innerHTML=st.rifles.map(r=>{const s=by(st.scopes,r.scope)||st.scopes[0];return row('rifle',r,`${r.cal?esc(r.cal)+', ':''}zéro ${plain(r.zero)} m<br>${s?esc(s.name):'sans lunette'}`,r===R)}).join('')+add('rifle','Ajouter une arme');
   $('pScopes').innerHTML=st.scopes.map(s=>row('scope',s,`clic ${clkName(s)}`,R?s===scope():null)).join('')+add('scope','Ajouter une lunette');
   $('pAmmos').innerHTML=st.ammos.map(a=>row('ammo',a,`${plain(a.v0)} m/s, BC ${plain(a.bc)} ${a.g}`,R?a===A:null)).join('')+add('ammo','Ajouter une munition');
+  drawDocs();drawAcct(false);
   set('eT',plain(st.env.t));set('eA',plain(st.env.a));set('eMax',plain(st.max));
 }
 /* ═══════════ FICHES (arme, lunette, munition, série) ═══════════ */
@@ -708,7 +874,7 @@ function drawStart(){
   $('stTitle').textContent=['Bienvenue au pas de tir',`Bonjour ${st.name}, votre lunette`,'Votre arme','Votre munition'][i];
   $('stText').textContent=['Créez votre profil. Ensuite, une distance donne vos clics.','Regardez la tourelle : la valeur du clic est écrite dessus.','Donnez-lui un nom et son réglage actuel.','Dernière étape. Ces chiffres servent à calculer la chute de la balle.'][i];
   $('stSteps').innerHTML=['Vous','Lunette','Arme','Munition'].map((t,j)=>`<li class="${j===i?'on':j<i?'ok':''}"${j===i?' aria-current="step"':''}>${t}</li>`).join('');
-  $('stSkip').hidden=i===0;$('stImport').hidden=i>0;
+  $('stSkip').hidden=i===0;$('stImport').hidden=$('stAcct').hidden=i>0;
   if(shown===i)return;shown=i;const k=STEPS[i];
   buildForm($('stForm'),k,k==='rifle'?{scope:st.scopes[0].id}:{},i===3?'C’est parti':'Continuer',o=>{
     if(k==='name')st.name=o.name;else store(k,o);
@@ -727,9 +893,9 @@ function draw(fresh=true){
   for(const b of $('nav').querySelectorAll('button')){if(b.dataset.t===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
   for(const id of ['dist','corr','table','log','prof'])$('t-'+id).hidden=start||need||id!==t;
   $('t-start').hidden=!start;$('t-empty').hidden=start||!need;$('nav').hidden=start;
-  if(start){$('hd').hidden=true;drawStart();save();return}
+  if(start){$('hd').hidden=true;$('due').hidden=true;drawStart();save();return}
   if(shown>=0){$('stForm').innerHTML='';shown=-1}
-  drawHead();
+  drawHead();drawDue();
   if(need){const k=!st.scopes.length?'scope':!st.rifles.length?'rifle':'ammo';
     $('emTitle').textContent={scope:'Il manque votre lunette',rifle:'Il manque votre arme',ammo:'Il manque votre munition'}[k];
     $('emText').textContent={scope:'La valeur d’un clic est nécessaire pour compter les clics.',rifle:'Son zéro et la hauteur de la lunette servent au calcul.',ammo:'Sa vitesse et son coefficient servent à calculer la chute.'}[k];
@@ -744,6 +910,7 @@ $('nav').onclick=e=>{const b=e.target.closest('button');if(b){document.activeEle
 $('selRifle').onchange=e=>{if(e.target.value==='+'){drawHead();edit('rifle')}else{st.ri=e.target.value;draw()}};
 $('selAmmo').onchange=e=>{const v=e.target.value;if(v==='+'){drawHead();edit('ammo')}else if(v){rifle().ammo=v;draw()}};
 $('stSkip').onclick=()=>{st.skip=true;st.tab='prof';draw();scrollTo(0,0)};
+$('stAcct').onclick=()=>{st.skip=true;st.tab='prof';draw();scrollTo(0,0)};
 $('stImport').onclick=$('bkIn').onclick=()=>$('bkFile').click();
 $('shClose').onclick=shut;$('sheet').onclick=e=>{if(e.target===$('sheet'))shut()};
 $('pEdit').onclick=editName;
@@ -801,6 +968,7 @@ $('bkOut').onclick=async()=>{
   const name=`clics-tir-${today()}.json`,f=new File([JSON.stringify(st,null,1)],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});return}catch(e){if(e.name==='AbortError')return}}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Sauvegarde téléchargée')};
+$('bkOut').addEventListener('click',()=>{try{localStorage.setItem('clics_tir_exp',Date.now())}catch(e){}});
 $('bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   let o=null;try{o=clean(JSON.parse(await f.text()))}catch(x){}
   if(!o){toast('Ce fichier n’est pas une sauvegarde Clics Tir');return}
